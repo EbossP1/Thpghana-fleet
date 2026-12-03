@@ -1372,7 +1372,7 @@ app.use((err, req, res, next) => {
   res.status(500).type('text/plain').send('Internal Server Error');
 });
 
-if (require.main === module) {
+if (require.main === module || !process.env.FLEET_NO_LISTEN) {
   app.listen(PORT, () => console.log(`THP Ghana Fleet API listening on port ${PORT}`));
 }
 
