@@ -1,0 +1,47 @@
+# Nightly backup of the Supabase database (Supabase Free has no backups).
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL    - the same connection string as DATABASE_URL on Render/Hostinger
+#   BACKUP_PASSPHRASE  - any long password; backups are encrypted with it
+# Each run saves an encrypted dump as a downloadable artifact, kept 30 days.
+# Restore: gpg -d fleet-YYYY-MM-DD.dump.gpg > fleet.dump && pg_restore --no-owner -d <db url> fleet.dump
+name: Nightly database backup
+on:
+  schedule:
+    - cron: "30 1 * * *"   # 01:30 UTC every night
+  workflow_dispatch: {}     # lets you run it by hand from the Actions tab
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets are set
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::error::Add the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets first."; exit 1
+          fi
+      - name: Dump database (PostgreSQL 17 client, public schema)
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          STAMP=$(date -u +%F)
+          docker run --rm -e DB -v "$PWD:/out" postgres:17 \
+            sh -c 'pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f /out/fleet.dump'
+          ls -l fleet.dump
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+      - name: Encrypt
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
+              --symmetric --cipher-algo AES256 -o "fleet-${STAMP}.dump.gpg" fleet.dump
+          rm -f fleet.dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fleet-db-${{ env.STAMP }}
+          path: fleet-${{ env.STAMP }}.dump.gpg
+          retention-days: 30
