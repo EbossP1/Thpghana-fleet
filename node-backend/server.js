@@ -1105,22 +1105,32 @@ route('get', '/api/lookups', async () => ({
 }));
 
 // ── Reports ──────────────────────────────────────────────────────────────────
-route('get', '/api/reports/vehicles', async () => query(`
+// Optional date_from / date_to filter for a report column
+function rptPeriod(req, col) {
+  const a = qStr(req, 'date_from'), b = qStr(req, 'date_to');
+  let sql = ''; const params = [];
+  if (a) { sql += ` AND ${col}>=%s`; params.push(a); }
+  if (b) { sql += ` AND ${col}<=%s`; params.push(normDateTo(b)); }
+  return [sql, params];
+}
+
+route('get', '/api/reports/vehicles', async ({ req }) => {
+  const [fSql, fP] = rptPeriod(req, 'ft.transaction_date'), [mSql, mP] = rptPeriod(req, 'mr.service_date');
+  return query(`
         SELECT v.unit_number,v.registration,v.make,v.model,v.year,
                d.name AS department,vg.name AS grp,
                v.insurance_expiry,v.roadworthy_expiry,v.current_odometer,
-               COALESCE(SUM(CASE WHEN ft.transaction_type='purchase' THEN ft.total_cost ELSE 0 END),0) AS total_fuel_cost,
-               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.vehicle_id=v.id),0) AS total_maint_cost,
+               COALESCE((SELECT SUM(ft.total_cost) FROM fuel_transactions ft WHERE ft.vehicle_id=v.id AND ft.transaction_type='purchase'` + fSql + `),0) AS total_fuel_cost,
+               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.vehicle_id=v.id` + mSql + `),0) AS total_maint_cost,
                COALESCE(v.insurance_cost,0) AS insurance_cost,
-               COALESCE(v.roadworthy_cost,0) AS roadworthy_cost,
-               COALESCE(SUM(CASE WHEN ft.transaction_type='purchase' THEN ft.total_cost ELSE 0 END),0)+
-               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.vehicle_id=v.id),0)+
-               COALESCE(v.insurance_cost,0)+COALESCE(v.roadworthy_cost,0) AS total_cost
+               COALESCE(v.roadworthy_cost,0) AS roadworthy_cost
         FROM vehicles v LEFT JOIN departments d ON d.id=v.department_id
         LEFT JOIN vehicle_groups vg ON vg.id=v.group_id
-        LEFT JOIN fuel_transactions ft ON ft.vehicle_id=v.id
-        WHERE v.is_active=true GROUP BY v.id,d.name,vg.name ORDER BY total_cost DESC
-    `));
+        WHERE v.is_active=true
+    `, [...fP, ...mP]).then(rows => rows.map(r => ({ ...r,
+      total_cost: num(r.total_fuel_cost) + num(r.total_maint_cost) + num(r.insurance_cost) + num(r.roadworthy_cost) }))
+      .sort((a, b) => b.total_cost - a.total_cost));
+});
 
 route('get', '/api/reports/fuel', async ({ req }) => {
   const date_from = qStr(req, 'date_from'), date_to = qStr(req, 'date_to');
@@ -1143,37 +1153,41 @@ route('get', '/api/reports/fuel', async ({ req }) => {
   return query(sql + ' ORDER BY v.registration,v.unit_number,ft.transaction_date', params);
 });
 
-route('get', '/api/reports/personnel', async () => query(`
+route('get', '/api/reports/personnel', async ({ req }) => {
+  const [tSql, tP] = rptPeriod(req, 't.trip_date');
+  return query(`
         SELECT d.employee_number,d.first_name,d.last_name,d.job_title,dep.name AS department,
                d.phone,d.licence_expiry,d.health_expiry,
-               COUNT(DISTINCT t.id) AS total_trips,
-               COALESCE(SUM(t.distance),0) AS total_km
+               (SELECT COUNT(*) FROM trips t WHERE t.driver_id=d.id` + tSql + `) AS total_trips,
+               COALESCE((SELECT SUM(t.distance) FROM trips t WHERE t.driver_id=d.id` + tSql + `),0) AS total_km
         FROM drivers d LEFT JOIN departments dep ON dep.id=d.department_id
-        LEFT JOIN trips t ON t.driver_id=d.id
-        LEFT JOIN fuel_transactions ft ON ft.driver_id=d.id AND ft.transaction_type='purchase'
-        WHERE d.is_active=true GROUP BY d.id,dep.name ORDER BY d.last_name
-    `));
+        WHERE d.is_active=true ORDER BY d.last_name
+    `, [...tP, ...tP]);
+});
 
-route('get', '/api/reports/vendors', async () => query(`
+route('get', '/api/reports/vendors', async ({ req }) => {
+  const [fSql, fP] = rptPeriod(req, 'ft.transaction_date'), [mSql, mP] = rptPeriod(req, 'mr.service_date');
+  const rows = await query(`
         SELECT vn.name,vn.category,vn.phone,vn.address,
-               COALESCE(SUM(ft.total_cost),0) AS fuel_spend,
-               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.vendor_id=vn.id),0) AS maint_spend,
-               COALESCE(SUM(ft.total_cost),0)+COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.vendor_id=vn.id),0) AS total_spend
-        FROM vendors vn LEFT JOIN fuel_transactions ft ON ft.vendor_id=vn.id
-        WHERE vn.is_active=true GROUP BY vn.id ORDER BY total_spend DESC
-    `));
+               COALESCE((SELECT SUM(ft.total_cost) FROM fuel_transactions ft WHERE ft.vendor_id=vn.id` + fSql + `),0) AS fuel_spend,
+               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.vendor_id=vn.id` + mSql + `),0) AS maint_spend
+        FROM vendors vn WHERE vn.is_active=true
+    `, [...fP, ...mP]);
+  return rows.map(r => ({ ...r, total_spend: num(r.fuel_spend) + num(r.maint_spend) })).sort((a, b) => b.total_spend - a.total_spend);
+});
 
-route('get', '/api/reports/project-costs', async () => query(`
+route('get', '/api/reports/project-costs', async ({ req }) => {
+  // Each figure comes from its own sub-query, so fuel is not counted once per trip
+  const [fSql, fP] = rptPeriod(req, 'ft.transaction_date'), [mSql, mP] = rptPeriod(req, 'mr.service_date'), [tSql, tP] = rptPeriod(req, 't.trip_date');
+  return query(`
         SELECT p.code,p.name,
-               COALESCE(SUM(CASE WHEN ft.transaction_type='purchase' THEN ft.total_cost ELSE 0 END),0) AS fuel_cost,
-               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.project_id=p.id),0) AS maint_cost,
-               COUNT(DISTINCT ft.vehicle_id) AS vehicles_used,
-               COUNT(DISTINCT t.id) AS trips
-        FROM projects p
-        LEFT JOIN fuel_transactions ft ON ft.project_id=p.id
-        LEFT JOIN trips t ON t.project_id=p.id
-        GROUP BY p.id ORDER BY fuel_cost DESC
-    `));
+               COALESCE((SELECT SUM(ft.total_cost) FROM fuel_transactions ft WHERE ft.project_id=p.id AND ft.transaction_type='purchase'` + fSql + `),0) AS fuel_cost,
+               COALESCE((SELECT SUM(mr.total_cost) FROM maintenance_records mr WHERE mr.project_id=p.id` + mSql + `),0) AS maint_cost,
+               (SELECT COUNT(DISTINCT ft.vehicle_id) FROM fuel_transactions ft WHERE ft.project_id=p.id` + fSql + `) AS vehicles_used,
+               (SELECT COUNT(*) FROM trips t WHERE t.project_id=p.id` + tSql + `) AS trips
+        FROM projects p ORDER BY fuel_cost DESC
+    `, [...fP, ...mP, ...fP, ...tP]);
+});
 
 function expiryReport(rows, status) {
   rows.sort((a, b) => {
