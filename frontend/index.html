@@ -173,6 +173,23 @@ body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:e
 .print-header .ph-right{margin-left:auto;text-align:right}
 .print-footer{display:block!important;text-align:center;padding:8px 0;margin-top:20px;font-size:7pt;color:#999!important;border-top:1px solid #ccc}
 }
+
+/* Fuel card statement */
+.stmt-doc{font-size:.86rem}
+.stmt-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ac);padding-bottom:8px;margin-bottom:12px}
+.stmt-title{font-size:1.15rem;font-weight:700}.stmt-sub{font-size:.78rem;color:var(--tx3)}.stmt-meta{font-size:.78rem;color:var(--tx3);text-align:right}
+.stmt-info,.stmt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin-bottom:12px}
+.stmt-info span,.stmt-sum span{display:block;font-size:.72rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.03em}
+.stmt-sum{background:var(--sf2);border-radius:var(--radius-sm);padding:10px 12px}.stmt-sum b{font-family:var(--mono)}
+.stmt-sum b.accent{color:var(--ac)}.stmt-sum b.danger{color:var(--dn)}
+.stmt-table th,.stmt-table td{padding:6px 8px!important;font-size:.8rem}
+.stmt-open td,.stmt-close td{background:var(--sf2);font-weight:700}.stmt-close td{border-top:2px solid var(--tx)}
+.stmt-ref{max-width:220px;font-size:.76rem;color:var(--tx2)}
+.stmt-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px;font-size:.76rem;color:var(--tx2)}
+.stmt-sign .ln{border-bottom:1px solid var(--tx2);height:36px;margin-bottom:6px}
+.stmt-page+.stmt-page{margin-top:40px;padding-top:24px;border-top:1px dashed var(--bd)}
+@media print{body.print-modal .modal,body.print-modal .modal-header,body.print-modal .modal-body,.stmt-doc,.stmt-doc tr,.stmt-doc td,.stmt-doc th{background:#fff!important}.stmt-doc thead th{background:#eee!important}.stmt-page{page-break-after:always;break-after:page}.stmt-page:last-child{page-break-after:auto;break-after:auto}.stmt-page+.stmt-page{border-top:none;margin-top:0;padding-top:0}
+.stmt-doc,.stmt-table td,.stmt-table th{color:#000!important}.stmt-doc{font-size:8.5pt}.stmt-table{width:100%!important;table-layout:fixed}.stmt-table th,.stmt-table td{padding:3px 4px!important;font-size:7.5pt!important;white-space:normal!important;word-wrap:break-word;letter-spacing:0!important}.stmt-table th:nth-child(1){width:10%}.stmt-table th:nth-child(2){width:9%}.stmt-table th:nth-child(3){width:9%}.stmt-table th:nth-child(4){width:11%}.stmt-table th:nth-child(5){width:11%}.stmt-table th:nth-child(6){width:7%}.stmt-table th:nth-child(7),.stmt-table th:nth-child(8),.stmt-table th:nth-child(9){width:10%}.stmt-table th:nth-child(10){width:13%}.stmt-wrap{overflow:visible!important}.stmt-sum,.stmt-open td,.stmt-close td{background:#f2f2f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stmt-table .badge{border:none!important;padding:0!important;background:none!important;color:#000!important}}
 </style>
 </head>
 <body>
@@ -194,8 +211,10 @@ body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:e
 <div class="nav-label">FLEET</div><div class="nav-item" data-page="vehicles"><span class="nav-icon">&#128663;</span> Vehicles</div>
 <div class="nav-item" data-page="drivers"><span class="nav-icon">&#128100;</span> Drivers</div>
 <div class="nav-item" data-page="trips"><span class="nav-icon">&#128506;&#65039;</span> Trips &amp; Efficiency</div>
+<div class="nav-item" data-page="usage"><span class="nav-icon">&#128200;</span> Vehicle Usage</div>
 <div class="nav-label">FUEL</div><div class="nav-item" data-page="fuel-cards"><span class="nav-icon">&#128179;</span> Fuel Cards</div>
 <div class="nav-item" data-page="fuel-transactions"><span class="nav-icon">&#9981;</span> Fuel Transactions</div>
+<div class="nav-item" data-page="fuel-watch"><span class="nav-icon">&#128269;</span> Fuel Watch</div>
 <div class="nav-label">MAINTENANCE</div><div class="nav-item" data-page="maintenance"><span class="nav-icon">&#128295;</span> Service Records</div>
 <div class="nav-item" data-page="insurance"><span class="nav-icon">&#128737;&#65039;</span> Insurance</div>
 <div class="nav-item" data-page="roadworthy"><span class="nav-icon">&#128203;</span> Roadworthy</div>
@@ -307,7 +326,7 @@ function PRINT_HDR(){return '<div class="print-header"><img src="'+LOGO+'" alt="
 function navigate(page){CUR_PAGE=page;document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n.dataset.page===page);});
 var mc=document.getElementById('mc');
 mc.innerHTML=PRINT_HDR()+'<div class="page-loading"><div class="spinner"></div></div>';
-var pages={dashboard:renderDashboard,vehicles:renderVehicles,drivers:renderDrivers,trips:renderTrips,'fuel-cards':renderFuelCards,'fuel-transactions':renderFuelTx,maintenance:renderMaint,insurance:renderIns,roadworthy:renderRW,reminders:renderReminders,vendors:renderVendors,projects:renderProjects,reports:renderReports,users:renderUsers,settings:renderSettings,audit:renderAudit};
+var pages={dashboard:renderDashboard,vehicles:renderVehicles,drivers:renderDrivers,trips:renderTrips,usage:renderUsage,'fuel-watch':renderFuelWatch,'fuel-cards':renderFuelCards,'fuel-transactions':renderFuelTx,maintenance:renderMaint,insurance:renderIns,roadworthy:renderRW,reminders:renderReminders,vendors:renderVendors,projects:renderProjects,reports:renderReports,users:renderUsers,settings:renderSettings,audit:renderAudit};
 var fn=pages[page];if(fn)fn().catch(function(err){mc.innerHTML='<div class="empty-state"><p>Error: '+esc(err.message)+'</p></div>';console.error(err);});}
 
 
@@ -375,7 +394,7 @@ async function openDriverForm(id){var d={};if(id){var ds=await get('/drivers');d
 async function saveDriver(id){var fd=new FormData(document.getElementById('df'));var d={};for(var p of fd.entries()){var k=p[0],v=p[1];if(k==='department_id'||k==='category_id')d[k]=v?parseInt(v):null;else if(k==='hourly_wage')d[k]=v?parseFloat(v):0;else if(k==='file')continue;else d[k]=v||null;}try{if(id)await put('/drivers/'+id,d);else await post('/drivers',d);toast(id?'Updated':'Created');closeModal();loadDrivers();LK=await get('/lookups');}catch(e){toast(e.message,'error');}}
 
 // ======= TRIPS =======
-async function renderTrips(){var mc=document.getElementById('mc');mc.innerHTML='<div class="print-header"><img src="'+LOGO+'" alt="THP Ghana"><div><h2>The Hunger Project \u2014 Ghana</h2><div class="print-sub">Fleet Management System</div></div><div class="ph-right"><div class="print-date" id="print-date"></div></div></div><div class="page-header"><div><h2>Trips &amp; Fuel Efficiency</h2><div class="subtitle">Trip log and consumption analysis</div></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424;&#65039; Print</button></div></div><div class="tabs" id="tr-tabs"><button class="tab-btn active" onclick="renderTripTab(this)">&#128506;&#65039; Trip Log</button><button class="tab-btn" onclick="renderEfficiency(this)">&#9981; Fuel Efficiency</button></div><div id="tr-content"></div>';renderTripTab();}
+async function renderTrips(){var mc=document.getElementById('mc');mc.innerHTML='<div class="print-header"><img src="'+LOGO+'" alt="THP Ghana"><div><h2>The Hunger Project \u2014 Ghana</h2><div class="print-sub">Fleet Management System</div></div><div class="ph-right"><div class="print-date" id="print-date"></div></div></div><div class="page-header"><div><h2>Trips &amp; Fuel Efficiency</h2><div class="subtitle">Trip log and consumption analysis</div></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424;&#65039; Print</button></div></div><div class="tabs" id="tr-tabs"><button class="tab-btn active" onclick="renderTripTab(this)">&#128506;&#65039; Trip Log</button><button class="tab-btn" onclick="renderEfficiency(this)">&#9981; Fuel Efficiency</button><button class="tab-btn" onclick="renderTripdeskTab(this)">&#128260; TripDesk</button></div><div id="tr-content"></div>';renderTripTab();}
 
 function renderTripTab(btn){if(btn)document.querySelectorAll('#tr-tabs .tab-btn').forEach(function(b){b.classList.toggle('active',b===btn);});var c=document.getElementById('tr-content');var vh='';(LK.vehicles||[]).forEach(function(v){vh+='<option value="'+v.id+'">'+((v.registration?v.registration+' \u2014 ':'')+v.unit_number)+'</option>';});var ph='';(LK.projects||[]).forEach(function(p){ph+='<option value="'+p.id+'">'+esc(p.name)+'</option>';});c.innerHTML='<div class="toolbar"><select id="tr-v" onchange="loadTrips()"><option value="">All Vehicles</option>'+vh+'</select><select id="tr-p" onchange="loadTrips()"><option value="">All Projects</option>'+ph+'</select><input type="date" id="tr-f" onchange="loadTrips()"><input type="date" id="tr-t" onchange="loadTrips()"><button class="btn btn-export btn-sm" onclick="exportCSV(\'trips.csv\')">&#128229; Export</button><button class="btn btn-p btn-sm" onclick="openTripForm()">+ Log Trip</button></div><div class="card"><div class="card-body no-pad"><div class="table-wrap" id="tr-tbl"></div></div></div>';loadTrips();}
 
@@ -440,7 +459,7 @@ async function deleteTrip(id){if(confirm('Delete?')){await del('/trips/'+id);toa
 
 
 // ======= FUEL CARDS =======
-async function renderFuelCards(){var cards=await get('/fuel-cards');var mc=document.getElementById('mc');var h='<div class="page-header"><div><h2>Fuel Cards (GoCard)</h2></div><div class="header-actions"><button class="btn btn-p" onclick="openFuelCardForm()">+ Add Card</button></div></div><div class="card"><div class="card-body no-pad"><table><thead><tr><th>Card #</th><th>Type</th><th>Vehicle</th><th>Driver</th><th>Balance</th><th></th></tr></thead><tbody>';
+async function renderFuelCards(){var cards=await get('/fuel-cards');var mc=document.getElementById('mc');var h='<div class="page-header"><div><h2>Fuel Cards (GoCard)</h2></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printAllStatementsForm()">&#128424; Print all statements</button><button class="btn btn-p" onclick="openFuelCardForm()">+ Add Card</button></div></div><div class="card"><div class="card-body no-pad"><table><thead><tr><th>Card #</th><th>Type</th><th>Vehicle</th><th>Driver</th><th>Balance</th><th></th></tr></thead><tbody>';
 if(cards.length){cards.forEach(function(c){var bal=Number(c.current_balance||0);h+='<tr><td class="cp cm">'+esc(c.card_number)+'</td><td>'+esc(c.card_type||'')+'</td><td>'+(c.registration?esc(c.registration)+' ('+esc(c.unit_number)+')':c.unit_number?esc(c.unit_number):'\u2014')+'</td><td>'+esc(c.driver_name||'\u2014')+'</td><td class="cm"><span class="badge '+(bal<=0?'br':bal<=500?'by':'bg')+'">GH\u20B5'+fmt(bal)+'</span></td><td class="ca"><button class="btn btn-s btn-sm" onclick="openTopup('+c.id+',\''+esc(c.card_number)+'\')">Top Up</button><button class="btn btn-s btn-sm" onclick="viewStatement('+c.id+')">Statement</button><button class="btn btn-s btn-sm" onclick="openFuelCardForm('+c.id+')">Edit</button></td></tr>';});}else h+='<tr><td colspan="6"><div class="empty-state"><p>No cards</p></div></td></tr>';
 h+='</tbody></table></div></div>';mc.innerHTML=h;}
 async function openFuelCardForm(id){var c={};if(id){var cs=await get('/fuel-cards');c=cs.find(function(x){return x.id===id;})||{};}
@@ -489,52 +508,113 @@ function openTopup(cid,num){openModal('Top Up \u2014 '+num,'<form id="tuf"><div 
 async function doTopup(cid){var fd=new FormData(document.getElementById('tuf'));var d={amount:parseFloat(fd.get('amount')),reference:fd.get('reference')||null,topup_date:fd.get('topup_date')||null};if(!d.amount||isNaN(d.amount)||d.amount===0){toast('Enter a non-zero amount','error');return;}if(d.amount<0&&!confirm('Record a NEGATIVE top-up of GH\u20B5'+d.amount.toFixed(2)+'? This will reduce the card balance (used for reversals/corrections).'))return;try{await post('/fuel-cards/'+cid+'/topup',d);toast(d.amount<0?'Reversal recorded':'Topped up');closeModal();renderFuelCards();}catch(e){toast(e.message,'error');}}
 async function delFuelCard(id,cardNum){var last2=String(cardNum||'').slice(-2);var typed=prompt('To deactivate card '+cardNum+', type the LAST 2 digits of the card number to confirm:');if(typed===null)return;if(typed.trim()!==last2){toast('Digits do not match \u2014 card NOT deactivated','error');return;}try{await del('/fuel-cards/'+id);toast('Card deactivated');closeModal();renderFuelCards();LK=await get('/lookups');}catch(e){toast(e.message,'error');}}
 var STMT_CID=null;
-async function viewStatement(cid){STMT_CID=cid;var s=await get('/fuel-cards/'+cid+'/statement');var card=s.card;var allTxns=s.transactions||[];
-  // Date filter values
-  var sfEl=document.getElementById('stmt-from');var stEl=document.getElementById('stmt-to');
-  var dateFrom=sfEl?sfEl.value:'';var dateTo=stEl?stEl.value:'';
-  // Use initial_balance from API (the true starting point of this card)
-  var initialBalance=Number(s.summary.initial_balance||0);
-  // Filter transactions by date range
-  var filtered=allTxns;
-  if(dateFrom||dateTo){filtered=allTxns.filter(function(t){var d=t.transaction_date?t.transaction_date.slice(0,10):'';if(dateFrom&&d<dateFrom)return false;if(dateTo&&d>dateTo)return false;return true;});}
-  // Opening balance for filtered period
-  var openBal=initialBalance;
-  if(dateFrom){allTxns.forEach(function(t){var d=t.transaction_date?t.transaction_date.slice(0,10):'';if(d<dateFrom){var a=Number(t.total_cost||0);var dt=t.display_type||t.transaction_type;if(dt==='topup'||dt==='transfer_in'){openBal+=a;}else{openBal-=a;}}});}
-  // Period summary
-  var pTop=0,pExp=0,pTrOut=0,pTrIn=0;filtered.forEach(function(t){var a=Number(t.total_cost||0);var dt=t.display_type||t.transaction_type;if(dt==='topup'){pTop+=a;}else if(dt==='purchase'){pExp+=a;}else if(dt==='transfer_out'){pTrOut+=a;}else if(dt==='transfer_in'){pTrIn+=a;}});
-  // Build UI
-  var h='<div class="toolbar" style="margin-bottom:16px"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Period:</span><input type="date" id="stmt-from" value="'+dateFrom+'" onchange="viewStatement('+cid+')"><span style="color:var(--tx3);font-size:.82rem">to</span><input type="date" id="stmt-to" value="'+dateTo+'" onchange="viewStatement('+cid+')"><button class="btn btn-s btn-sm" onclick="document.getElementById(\'stmt-from\').value=\'\';document.getElementById(\'stmt-to\').value=\'\';viewStatement('+cid+')">Clear</button></div>';
-  h+='<div class="stat-grid" style="margin-bottom:16px"><div class="stat-card sc-green"><div class="stat-label">Top-ups (Period)</div><div class="stat-value accent" style="font-size:1.1rem">GH\u20B5'+fmt(pTop)+'</div></div><div class="stat-card sc-red"><div class="stat-label">Purchases (Period)</div><div class="stat-value danger" style="font-size:1.1rem">GH\u20B5'+fmt(pExp)+'</div></div><div class="stat-card sc-blue"><div class="stat-label">Current Balance</div><div class="stat-value blue" style="font-size:1.1rem">GH\u20B5'+fmt(s.summary.balance)+'</div></div></div>';
-  h+='<table><thead><tr><th>Date</th><th>Type</th><th style="text-align:right">Debit (GH\u20B5)</th><th style="text-align:right">Credit (GH\u20B5)</th><th style="text-align:right">Balance (GH\u20B5)</th><th>Reference</th></tr></thead><tbody>';
-  h+='<tr style="background:var(--sf2)"><td colspan="2" style="font-weight:600;font-style:italic">Opening Balance</td><td></td><td></td><td class="cm" style="text-align:right;font-weight:700">'+fmt(openBal)+'</td><td style="color:var(--tx3);font-style:italic">Balance brought forward</td></tr>';
-  var runBal=openBal;
-  if(filtered.length){filtered.forEach(function(t){
-    var amt=Number(t.total_cost||0);
-    var dt=t.display_type||t.transaction_type;
-    var isCredit=(dt==='topup'||dt==='transfer_in');
-    if(isCredit){runBal+=amt;}else{runBal-=amt;}
-    // Badge color and label
-    var typeBadge,typeLabel;
-    if(dt==='topup'){typeBadge='bg';typeLabel='TOP-UP';}
-    else if(dt==='purchase'){typeBadge='br';typeLabel='PURCHASE';}
-    else if(dt==='transfer_out'){typeBadge='by';typeLabel='TRANSFER OUT';}
-    else if(dt==='transfer_in'){typeBadge='bg';typeLabel='TRANSFER IN';}
-    else{typeBadge='bgr';typeLabel=dt.toUpperCase();}
-    // Build reference text
-    var refParts=[];
-    if(t.reference)refParts.push(t.reference);
-    if(t.trip_purpose)refParts.push(t.trip_purpose);
-    if(dt==='transfer_out'&&t.to_card_number)refParts.push('To: '+t.to_card_number);
-    if(dt==='transfer_in'&&t.from_card_number)refParts.push('From: '+t.from_card_number);
-    if(dt==='purchase'&&t.vendor_name)refParts.push(t.vendor_name);
-    if(t.project_name)refParts.push('['+t.project_name+']');
-    var refText=refParts.length?refParts.join(' \u2022 '):'\u2014';
-    h+='<tr><td>'+fmtD(t.transaction_date)+'</td><td><span class="badge '+typeBadge+'">'+typeLabel+'</span></td><td class="cm" style="text-align:right">'+(isCredit?'':fmt(amt))+'</td><td class="cm" style="text-align:right;color:var(--ac)">'+(isCredit?fmt(amt):'')+'</td><td class="cm" style="text-align:right;font-weight:600">'+fmt(runBal)+'</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">'+esc(refText)+'</td></tr>';
-  });}else{h+='<tr><td colspan="6"><div class="empty-state" style="padding:20px"><p>No transactions in this period</p></div></td></tr>';}
-  h+='<tr style="background:var(--sf2);border-top:2px solid var(--tx)"><td colspan="2" style="font-weight:700">Closing Balance</td><td></td><td></td><td class="cm" style="text-align:right;font-weight:700;font-size:.95rem;text-decoration:double underline">'+fmt(runBal)+'</td><td></td></tr>';
-  h+='</tbody></table>';
-  openModal('Card Statement \u2014 '+card.card_number,h,'<button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-s" onclick="closeModal()">Close</button>',true);}
+// ======= FUEL CARD STATEMENT (printable) =======
+function stmtPeriod(kind){var n=new Date(),y=n.getFullYear(),m=n.getMonth(),f,t;var p=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  if(kind==='this-month'){f=new Date(y,m,1);t=new Date(y,m+1,0);}else if(kind==='last-month'){f=new Date(y,m-1,1);t=new Date(y,m,0);}
+  else if(kind==='quarter'){var q=Math.floor(m/3)*3;f=new Date(y,q,1);t=new Date(y,q+3,0);}else if(kind==='year'){f=new Date(y,0,1);t=new Date(y,11,31);}else return ['',''];
+  return [p(f),p(t)];}
+function stmtCompute(s,dateFrom,dateTo){var all=s.transactions||[];var inP=function(t){var d=t.transaction_date?t.transaction_date.slice(0,10):'';return !(dateFrom&&d<dateFrom)&&!(dateTo&&d>dateTo);};
+  var open=Number(s.summary.initial_balance||0);all.forEach(function(t){var d=t.transaction_date?t.transaction_date.slice(0,10):'';if(dateFrom&&d<dateFrom){var a=Number(t.total_cost||0),dt=t.display_type||t.transaction_type;open+=(dt==='topup'||dt==='transfer_in')?a:-a;}});
+  var rows=all.filter(inP),tot={top:0,exp:0,tin:0,tout:0,litres:0,debit:0,credit:0};var bal=open;
+  rows=rows.map(function(t){var a=Number(t.total_cost||0),dt=t.display_type||t.transaction_type,cr=(dt==='topup'||dt==='transfer_in');bal+=cr?a:-a;
+    if(dt==='topup')tot.top+=a;else if(dt==='purchase'){tot.exp+=a;tot.litres+=Number(t.litres||0);}else if(dt==='transfer_in')tot.tin+=a;else if(dt==='transfer_out')tot.tout+=a;
+    if(cr)tot.credit+=a;else tot.debit+=a;return {t:t,dt:dt,amt:a,credit:cr,bal:bal};});
+  return {open:open,rows:rows,tot:tot,close:bal};}
+function stmtTypeLabel(dt){return dt==='topup'?['bg','TOP-UP']:dt==='purchase'?['br','PURCHASE']:dt==='transfer_out'?['by','TRANSFER OUT']:dt==='transfer_in'?['bg','TRANSFER IN']:['bgr',String(dt||'').toUpperCase()];}
+function stmtRef(r){var t=r.t,p=[];if(t.reference)p.push(t.reference);if(t.invoice_number)p.push('Inv '+t.invoice_number);if(t.trip_purpose)p.push(t.trip_purpose);
+  if(r.dt==='transfer_out'&&t.to_card_number)p.push('To: '+t.to_card_number);if(r.dt==='transfer_in'&&t.from_card_number)p.push('From: '+t.from_card_number);if(t.project_name)p.push('['+t.project_name+']');return p.join(' • ');}
+function stmtHTML(s,dateFrom,dateTo){var c=s.card,x=stmtCompute(s,dateFrom,dateTo);
+  var per=(dateFrom?fmtD(dateFrom):'Card opened')+' – '+(dateTo?fmtD(dateTo):'Today');
+  var veh=c.registration?(esc(c.registration)+(c.make?' — '+esc(c.make)+' '+esc(c.model||''):'')):(c.unit_number?esc(c.unit_number):'—');
+  var h='<div class="stmt-doc">';
+  h+='<div class="stmt-head"><div><div class="stmt-title">Fuel Card Statement</div><div class="stmt-sub">The Hunger Project — Ghana · Fleet Management</div></div><div class="stmt-meta"><div>Printed '+fmtD(new Date().toISOString())+'</div></div></div>';
+  h+='<div class="stmt-info"><div><span>Card number</span><b>'+esc(c.card_number)+'</b></div><div><span>Card type</span><b>'+esc(c.card_type||'—')+'</b></div><div><span>Vehicle</span><b>'+veh+'</b></div><div><span>Card holder</span><b>'+esc(c.driver_name||'—')+'</b></div><div><span>Period</span><b>'+per+'</b></div></div>';
+  h+='<div class="stmt-sum"><div><span>Opening balance</span><b>GH₵'+fmt(x.open)+'</b></div><div><span>Top-ups'+(x.tot.tin?' &amp; transfers in':'')+'</span><b class="accent">GH₵'+fmt(x.tot.top+x.tot.tin)+'</b></div><div><span>Fuel purchases'+(x.tot.tout?' &amp; transfers out':'')+'</span><b class="danger">GH₵'+fmt(x.tot.exp+x.tot.tout)+'</b></div><div><span>Litres bought</span><b>'+fmt(x.tot.litres)+' L</b></div><div><span>Closing balance</span><b>GH₵'+fmt(x.close)+'</b></div></div>';
+  h+='<div class="table-wrap stmt-wrap"><table class="stmt-table"><thead><tr><th>Date</th><th>Type</th><th>Vehicle</th><th>Driver</th><th>Station</th><th style="text-align:right">Litres</th><th style="text-align:right">Debit (GH₵)</th><th style="text-align:right">Credit (GH₵)</th><th style="text-align:right">Balance (GH₵)</th><th>Reference</th></tr></thead><tbody>';
+  h+='<tr class="stmt-open"><td colspan="8">Opening balance (brought forward)</td><td class="cm" style="text-align:right">'+fmt(x.open)+'</td><td></td></tr>';
+  if(x.rows.length){x.rows.forEach(function(r){var t=r.t,tl=stmtTypeLabel(r.dt);
+    h+='<tr><td style="white-space:nowrap">'+fmtD(t.transaction_date)+'</td><td><span class="badge '+tl[0]+'">'+tl[1]+'</span></td><td>'+esc(t.registration||t.unit_number||'')+'</td><td>'+esc(t.driver_name||'')+'</td><td>'+esc(t.vendor_name||t.location||'')+'</td><td class="cm" style="text-align:right">'+(r.dt==='purchase'&&t.litres?fmt(t.litres):'')+'</td><td class="cm" style="text-align:right">'+(r.credit?'':fmt(r.amt))+'</td><td class="cm" style="text-align:right;color:var(--ac)">'+(r.credit?fmt(r.amt):'')+'</td><td class="cm" style="text-align:right;font-weight:600">'+fmt(r.bal)+'</td><td class="stmt-ref">'+esc(stmtRef(r))+'</td></tr>';});}
+  else h+='<tr><td colspan="10" style="text-align:center;color:var(--tx3);padding:18px">No transactions in this period</td></tr>';
+  h+='<tr class="stmt-close"><td colspan="5">Totals and closing balance</td><td class="cm" style="text-align:right">'+fmt(x.tot.litres)+'</td><td class="cm" style="text-align:right">'+fmt(x.tot.debit)+'</td><td class="cm" style="text-align:right">'+fmt(x.tot.credit)+'</td><td class="cm" style="text-align:right">'+fmt(x.close)+'</td><td></td></tr></tbody></table></div>';
+  h+='<div class="stmt-sign"><div><div class="ln"></div>Prepared by (name, signature, date)</div><div><div class="ln"></div>Checked by (name, signature, date)</div><div><div class="ln"></div>Approved by (name, signature, date)</div></div></div>';
+  return h;}
+var STMT_DATA=null;
+async function viewStatement(cid,kind){STMT_CID=cid;var s=await get('/fuel-cards/'+cid+'/statement');STMT_DATA=s;
+  var sfEl=document.getElementById('stmt-from'),stEl=document.getElementById('stmt-to');var dateFrom=sfEl?sfEl.value:'',dateTo=stEl?stEl.value:'';
+  if(kind!==undefined){var pr=stmtPeriod(kind);dateFrom=pr[0];dateTo=pr[1];}
+  var h='<div class="toolbar" style="margin-bottom:16px;flex-wrap:wrap"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Period:</span><input type="date" id="stmt-from" value="'+dateFrom+'" onchange="viewStatement('+cid+')"><span style="color:var(--tx3);font-size:.82rem">to</span><input type="date" id="stmt-to" value="'+dateTo+'" onchange="viewStatement('+cid+')">';
+  [['this-month','This month'],['last-month','Last month'],['quarter','This quarter'],['year','This year'],['all','All']].forEach(function(k){h+='<button class="btn btn-s btn-sm" onclick="viewStatement('+cid+',\''+k[0]+'\')">'+k[1]+'</button>';});
+  h+='</div>'+stmtHTML(s,dateFrom,dateTo);
+  openModal('Card Statement — '+s.card.card_number,h,'<button class="btn btn-export btn-sm" onclick="exportStatementCSV()">&#128229; Excel</button><button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-s" onclick="closeModal()">Close</button>',true);}
+function exportStatementCSV(){if(!STMT_DATA)return;var f=document.getElementById('stmt-from'),t=document.getElementById('stmt-to');var df=f?f.value:'',dt=t?t.value:'';var x=stmtCompute(STMT_DATA,df,dt);var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';};
+  var lines=[['Fuel card statement',STMT_DATA.card.card_number],['Period',(df||'start')+' to '+(dt||'today')],[],['Date','Type','Vehicle','Driver','Station','Litres','Debit (GHS)','Credit (GHS)','Balance (GHS)','Reference'],['','Opening balance','','','','','','',x.open.toFixed(2),'']];
+  x.rows.forEach(function(r){var t=r.t;lines.push([(t.transaction_date||'').slice(0,10),stmtTypeLabel(r.dt)[1],t.registration||t.unit_number||'',t.driver_name||'',t.vendor_name||t.location||'',r.dt==='purchase'&&t.litres?Number(t.litres).toFixed(2):'',r.credit?'':r.amt.toFixed(2),r.credit?r.amt.toFixed(2):'',r.bal.toFixed(2),stmtRef(r)]);});
+  lines.push(['','Totals / closing balance','','','',x.tot.litres.toFixed(2),x.tot.debit.toFixed(2),x.tot.credit.toFixed(2),x.close.toFixed(2),'']);
+  var csv=lines.map(function(l){return l.map(q).join(',');}).join('\n');var blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='statement_'+STMT_DATA.card.card_number+'_'+(df||'all')+'.csv';a.click();toast('Exported');}
+function printAllStatementsForm(){var pr=stmtPeriod('last-month');openModal('Print all card statements','<div class="fr"><div class="fg"><label>From</label><input type="date" id="pa-from" value="'+pr[0]+'"></div><div class="fg"><label>To</label><input type="date" id="pa-to" value="'+pr[1]+'"></div></div><div style="font-size:.82rem;color:var(--tx3)">One statement per active card, each on its own page.</div>','<button class="btn btn-p" onclick="printAllStatements()">Build statements</button><button class="btn btn-s" onclick="closeModal()">Cancel</button>');}
+async function printAllStatements(){var df=document.getElementById('pa-from').value,dt=document.getElementById('pa-to').value;var cards=await get('/fuel-cards');var h='';
+  for(var i=0;i<cards.length;i++){var s=await get('/fuel-cards/'+cards[i].id+'/statement');h+='<div class="stmt-page">'+stmtHTML(s,df,dt)+'</div>';}
+  openModal('Card statements — '+(df?fmtD(df):'')+' to '+(dt?fmtD(dt):''),h||'<p>No active cards</p>','<button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print all</button><button class="btn btn-s" onclick="closeModal()">Close</button>',true);}
+
+// ======= FUEL WATCH =======
+var FW=null;
+async function renderFuelWatch(){var mc=document.getElementById('mc');var f=document.getElementById('fw-from'),t=document.getElementById('fw-to');
+  var df=f?f.value:'',dt=t?t.value:'';if(!df){var d=new Date();d.setDate(d.getDate()-90);df=d.toISOString().slice(0,10);}
+  var stEl=document.getElementById('fw-status');var stv=stEl?stEl.value:'open';
+  FW=await get('/fuel-watch?date_from='+df+(dt?'&date_to='+dt:''));var s=FW.summary;
+  var h=PRINT_HDR()+'<div class="page-header"><div><h2>Fuel Watch</h2><div class="subtitle">Fuel purchases that look inconsistent, and how each driver compares</div></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-export btn-sm" onclick="exportCSV(\'fuel_watch.csv\')">&#128229; Export</button></div></div>';
+  h+='<div class="toolbar"><span style="font-size:.82rem;color:var(--tx2)">From</span><input type="date" id="fw-from" value="'+df+'" onchange="renderFuelWatch()"><span style="font-size:.82rem;color:var(--tx2)">to</span><input type="date" id="fw-to" value="'+dt+'" onchange="renderFuelWatch()"><select id="fw-status" onchange="renderFuelWatch()"><option value="open"'+(stv==='open'?' selected':'')+'>Open flags</option><option value="explained"'+(stv==='explained'?' selected':'')+'>Explained</option><option value="all"'+(stv==='all'?' selected':'')+'>All flags</option></select></div>';
+  h+='<div class="stat-grid"><div class="stat-card '+(s.open_flags?'sc-red':'sc-green')+'"><div class="stat-label">Open flags</div><div class="stat-value '+(s.open_flags?'danger':'accent')+'">'+s.open_flags+'</div><div class="stat-sub">'+s.explained_flags+' explained</div></div>';
+  h+='<div class="stat-card sc-amber"><div class="stat-label">Fuel bought</div><div class="stat-value">GH₵'+fmt(s.cost)+'</div><div class="stat-sub">'+fmt(s.litres)+' L in '+s.fills+' fills</div></div>';
+  h+='<div class="stat-card '+(s.odometer_recorded_pct!=null&&s.odometer_recorded_pct<90?'sc-amber':'sc-blue')+'"><div class="stat-label">Fills with odometer</div><div class="stat-value blue">'+(s.odometer_recorded_pct==null?'—':s.odometer_recorded_pct+'%')+'</div><div class="stat-sub">Checks need the odometer on every fill</div></div></div>';
+  // Driver scorecard
+  h+='<div class="card"><div class="card-header">Driver scorecard</div><div class="card-body no-pad"><div class="table-wrap"><table><thead><tr><th>Driver</th><th>Rating</th><th style="text-align:right">Fills</th><th style="text-align:right">Litres</th><th style="text-align:right">Cost (GH₵)</th><th style="text-align:right">Km</th><th style="text-align:right">Km/L</th><th style="text-align:right">vs vehicle usual</th><th style="text-align:right">Open flags</th><th>Vehicles</th></tr></thead><tbody>';
+  if(FW.drivers.length)FW.drivers.forEach(function(d){var rb=d.rating==='red'?'br':d.rating==='amber'?'by':'bg';var vs=d.vs_vehicle_usual_pct;
+    h+='<tr><td style="font-weight:500">'+esc(d.driver_name)+'</td><td><span class="badge '+rb+'">'+(d.rating==='red'?'Check':d.rating==='amber'?'Watch':'Good')+'</span></td><td class="cm" style="text-align:right">'+d.fills+'</td><td class="cm" style="text-align:right">'+fmt(d.litres)+'</td><td class="cm" style="text-align:right">'+fmt(d.cost)+'</td><td class="cm" style="text-align:right">'+fmt(d.km,0)+'</td><td class="cm" style="text-align:right">'+(d.km_per_litre==null?'—':fmt(d.km_per_litre))+'</td><td class="cm" style="text-align:right;'+(vs!=null&&vs<85?'color:var(--dn);font-weight:600':'')+'">'+(vs==null?'—':vs+'%')+'</td><td class="cm" style="text-align:right;'+(d.open_flags?'color:var(--dn);font-weight:600':'')+'">'+d.open_flags+'</td><td style="font-size:.8rem;color:var(--tx2)">'+esc(d.vehicles)+'</td></tr>';});
+  else h+='<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--tx3)">No fuel purchases with a driver in this period</td></tr>';
+  h+='</tbody></table></div></div></div>';
+  // Flags
+  var flags=FW.flags.filter(function(x){return stv==='all'||x.status===stv;});
+  h+='<div class="card" style="margin-top:20px"><div class="card-header">Flagged fuel purchases ('+flags.length+')</div><div class="card-body no-pad"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Vehicle</th><th>Driver</th><th>Card</th><th>Check</th><th>Detail</th><th style="text-align:right">Litres</th><th style="text-align:right">GH₵</th><th>Status</th><th></th></tr></thead><tbody>';
+  if(flags.length)flags.forEach(function(x,i){var idx=FW.flags.indexOf(x);
+    h+='<tr><td style="white-space:nowrap">'+fmtD(x.date)+'</td><td>'+esc(x.vehicle||'—')+'</td><td>'+esc(x.driver_name||'—')+'</td><td class="cm">'+esc(x.card_number||'—')+'</td><td><span class="badge '+(x.status==='open'?'by':'bgr')+'">'+esc(x.rule_label)+'</span></td><td style="font-size:.82rem">'+esc(x.detail)+(x.review_note?'<div style="color:var(--tx3);font-size:.78rem;margin-top:3px">Explained: '+esc(x.review_note)+'</div>':'')+'</td><td class="cm" style="text-align:right">'+fmt(x.litres)+'</td><td class="cm" style="text-align:right">'+fmt(x.total_cost)+'</td><td>'+(x.status==='open'?'<span class="badge br">Open</span>':'<span class="badge bg">Explained</span>')+'</td><td style="white-space:nowrap">'+(USER.role==='admin'?(x.status==='open'?'<button class="btn btn-s btn-sm" onclick="fwExplain('+idx+')">Explain</button>':'<button class="btn btn-s btn-sm" onclick="fwReopen('+idx+')">Reopen</button>'):'')+'</td></tr>';});
+  else h+='<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--tx3)">'+(stv==='open'?'No open flags in this period':'Nothing to show')+'</td></tr>';
+  h+='</tbody></table></div></div></div>';
+  h+='<div style="font-size:.78rem;color:var(--tx3);margin-top:12px">Checks: '+Object.keys(FW.rules).map(function(k){return esc(FW.rules[k]);}).join(' • ')+'. Limits can be changed in Settings.</div>';
+  mc.innerHTML=h;}
+function fwExplain(i){var x=FW.flags[i];openModal('Explain flag','<div style="margin-bottom:12px;font-size:.88rem"><b>'+esc(x.rule_label)+'</b><br>'+esc(x.detail)+'<br><span style="color:var(--tx3)">'+fmtD(x.date)+' • '+esc(x.vehicle||'')+' • '+esc(x.driver_name||'')+'</span></div><div class="fg"><label>Explanation *</label><textarea id="fw-note" rows="3" placeholder="e.g. Filled jerry cans for the generator"></textarea></div>','<button class="btn btn-p" onclick="fwSave('+i+')">Save</button><button class="btn btn-s" onclick="closeModal()">Cancel</button>');}
+async function fwSave(i){var x=FW.flags[i];var note=document.getElementById('fw-note').value.trim();if(!note){toast('Please write a short explanation','error');return;}
+  try{await put('/fuel-watch/review',{transaction_id:x.transaction_id,rule:x.rule,status:'explained',note:note});closeModal();toast('Flag marked explained');renderFuelWatch();}catch(e){toast(e.message,'error');}}
+async function fwReopen(i){var x=FW.flags[i];try{await put('/fuel-watch/review',{transaction_id:x.transaction_id,rule:x.rule,status:'open'});toast('Flag reopened');renderFuelWatch();}catch(e){toast(e.message,'error');}}
+
+// ======= VEHICLE USAGE =======
+async function renderUsage(){var mc=document.getElementById('mc');var dEl=document.getElementById('us-days');var days=dEl?dEl.value:'30';var d=await get('/vehicle-usage?days='+days);
+  var h=PRINT_HDR()+'<div class="page-header"><div><h2>Vehicle Usage</h2><div class="subtitle">Which vehicles travel most, which sit idle, and which are due a service</div></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-export btn-sm" onclick="exportCSV(\'vehicle_usage.csv\')">&#128229; Export</button></div></div>';
+  h+='<div class="toolbar"><span style="font-size:.82rem;color:var(--tx2)">Look back</span><select id="us-days" onchange="renderUsage()">'+[['30','30 days'],['60','60 days'],['90','90 days'],['180','6 months'],['365','12 months']].map(function(o){return '<option value="'+o[0]+'"'+(String(d.days)===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+  h+='<div class="stat-grid"><div class="stat-card sc-blue"><div class="stat-label">Km driven ('+d.days+' days)</div><div class="stat-value blue">'+fmt(d.totals.km_period,0)+'</div><div class="stat-sub">Median per vehicle: '+fmt(d.median_km,0)+' km</div></div><div class="stat-card sc-red"><div class="stat-label">Heavy use</div><div class="stat-value danger">'+d.totals.heavy+'</div><div class="stat-sub">1.5× the median or more</div></div><div class="stat-card sc-amber"><div class="stat-label">Idle</div><div class="stat-value warning">'+d.totals.idle+'</div><div class="stat-sub">No trips or fuel in the period</div></div><div class="stat-card '+(d.totals.service_due?'sc-red':'sc-green')+'"><div class="stat-label">Service due by km</div><div class="stat-value '+(d.totals.service_due?'danger':'accent')+'">'+d.totals.service_due+'</div></div></div>';
+  if(d.suggested_next.length)h+='<div class="card" style="margin-bottom:20px"><div class="card-header">Use next (fewest km this month, not due for service)</div><div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">'+d.suggested_next.map(function(v,i){return '<span class="badge '+(i===0?'bg':'bb')+'" style="font-size:.8rem;padding:6px 12px;text-transform:none">'+esc(v.registration||v.unit_number)+' — '+fmt(v.km_this_month,0)+' km</span>';}).join('')+'</div></div>';
+  var mx=Math.max.apply(null,d.vehicles.map(function(v){return v.km_period;}).concat([1]));
+  h+='<div class="card"><div class="card-body no-pad"><div class="table-wrap"><table><thead><tr><th>Vehicle</th><th>Usage</th><th style="text-align:right">Km ('+d.days+' d)</th><th style="width:22%"></th><th style="text-align:right">Km this month</th><th style="text-align:right">Days active</th><th style="text-align:right">Trips</th><th>Last used</th><th style="text-align:right">Odometer</th><th>Next service</th></tr></thead><tbody>';
+  d.vehicles.forEach(function(v){var ub=v.usage==='heavy'?'<span class="badge br">Heavy</span>':v.usage==='idle'?'<span class="badge bgr">Idle</span>':'<span class="badge bg">Normal</span>';
+    var sv=v.service_status==='overdue'?'<span class="badge br">Overdue '+fmt(-v.km_to_service,0)+' km</span>':v.service_status==='due_soon'?'<span class="badge by">In '+fmt(v.km_to_service,0)+' km</span>':v.service_status==='ok'?'<span style="font-size:.8rem;color:var(--tx2)">in '+fmt(v.km_to_service,0)+' km</span>':'<span style="color:var(--tx3);font-size:.8rem">—</span>';
+    var w=Math.round(v.km_period/mx*100);
+    h+='<tr><td><b>'+esc(v.registration||v.unit_number)+'</b><div style="font-size:.76rem;color:var(--tx3)">'+esc([v.make,v.model].filter(Boolean).join(' '))+'</div></td><td>'+ub+'</td><td class="cm" style="text-align:right;font-weight:600">'+fmt(v.km_period,0)+'</td><td><div style="height:8px;background:var(--sf2);border-radius:4px"><div style="height:8px;width:'+w+'%;background:'+(v.usage==='heavy'?'var(--dn)':'var(--ac)')+';border-radius:4px"></div></div></td><td class="cm" style="text-align:right">'+fmt(v.km_this_month,0)+'</td><td class="cm" style="text-align:right">'+v.days_used+'</td><td class="cm" style="text-align:right">'+v.trips_period+'</td><td>'+(v.last_used?fmtD(v.last_used):'—')+'</td><td class="cm" style="text-align:right">'+fmt(v.current_odometer,0)+'</td><td>'+sv+'</td></tr>';});
+  h+='</tbody></table></div></div></div><div style="font-size:.78rem;color:var(--tx3);margin-top:12px">Km come from trip logs (including TripDesk) and odometer readings on fuel purchases, whichever is higher. Next service uses the "next due odometer" on the latest service record.</div>';
+  mc.innerHTML=h;}
+
+// ======= TRIPDESK SYNC (Trips page tab) =======
+async function renderTripdeskTab(btn){if(btn)document.querySelectorAll('#tr-tabs .tab-btn').forEach(function(b){b.classList.toggle('active',b===btn);});var c=document.getElementById('tr-content');c.innerHTML='<div class="page-loading"><div class="spinner"></div></div>';
+  var s=await get('/tripdesk/status');var h='<div class="card"><div class="card-header">TripDesk connection'+(USER.role==='admin'&&s.configured?'<button class="btn btn-p btn-sm" style="margin-left:auto" id="td-sync-btn" onclick="tripdeskSync()">&#128260; Sync now</button>':'')+'</div><div class="card-body">';
+  if(!s.configured)h+='<p style="color:var(--tx2)">TripDesk is not connected yet. An administrator adds the TripDesk connection settings on the server; nothing needs to be entered here.</p>';
+  else{h+='<p style="color:var(--tx2);margin-bottom:14px">Finished TripDesk trips with odometer readings are copied here every hour, so mileage does not need to be typed twice. Only trip details are copied (vehicle, driver, project, route, odometer).</p>';
+    h+='<div class="stat-grid"><div class="stat-card sc-blue"><div class="stat-label">Trips imported</div><div class="stat-value blue">'+s.imported_trips+'</div></div><div class="stat-card sc-green"><div class="stat-label">Km imported</div><div class="stat-value accent">'+fmt(s.imported_km,0)+'</div></div><div class="stat-card '+(s.error?'sc-red':'sc-blue')+'"><div class="stat-label">Last sync</div><div class="stat-value" style="font-size:1rem">'+(s.last_run?new Date(s.last_run).toLocaleString('en-GB'):'Not yet')+'</div><div class="stat-sub">'+(s.error?'<span style="color:var(--dn)">'+esc(s.error)+'</span>':s.running?'Running…':'OK')+'</div></div></div>';
+    if(s.result){var r=s.result;h+='<div style="font-size:.88rem">Last run: '+r.checked+' TripDesk trips with odometer readings checked, '+r.added+' added, '+r.updated+' updated, '+r.unchanged+' already here, '+r.skipped+' skipped.</div>';
+      var um=Object.keys(r.unmatched_vehicles||{});if(um.length)h+='<div style="margin-top:12px;padding:12px;background:var(--wnd);border-radius:var(--radius-sm);font-size:.85rem"><b>Vehicles in TripDesk not found here:</b> '+um.map(function(k){return esc(k)+' ('+r.unmatched_vehicles[k]+' trip'+(r.unmatched_vehicles[k]>1?'s':'')+')';}).join(', ')+'. Add them under Vehicles with the same registration, then sync again.</div>';}}
+  h+='</div></div>';c.innerHTML=h;}
+async function tripdeskSync(){var b=document.getElementById('td-sync-btn');if(b){b.disabled=true;b.textContent='Syncing…';}
+  try{var r=await post('/tripdesk/sync',{});toast('TripDesk: '+r.added+' added, '+r.updated+' updated');}catch(e){toast(e.message,'error');}
+  try{LK=await get('/lookups');}catch(e){}renderTripdeskTab();}
+
 
 // ======= FUEL TRANSACTIONS =======
 async function renderFuelTx(){var mc=document.getElementById('mc');var vh='';(LK.vehicles||[]).forEach(function(v){vh+='<option value="'+v.id+'">'+((v.registration?v.registration+' \u2014 ':'')+v.unit_number)+'</option>';});var ph='';(LK.projects||[]).forEach(function(p){ph+='<option value="'+p.id+'">'+esc(p.name)+'</option>';});var ch='';(LK.fuel_cards||[]).forEach(function(c){ch+='<option value="'+c.id+'">'+esc(c.card_number)+(c.unit_number?' ('+esc(c.unit_number)+')':'')+'</option>';});mc.innerHTML='<div class="print-header"><img src="'+LOGO+'" alt="THP Ghana"><div><h2>The Hunger Project \u2014 Ghana</h2><div class="print-sub">Fleet Management System</div></div><div class="ph-right"><div class="print-date" id="print-date"></div></div></div><div class="page-header"><div><h2>Fuel Transactions</h2></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-export btn-sm" onclick="exportCSV(\'fuel_tx.csv\')">&#128229; Export</button><button class="btn btn-p" onclick="openFuelTxForm()">+ Record Transaction</button></div></div><div class="toolbar"><select id="ft-v" onchange="loadFuelTx()"><option value="">All Vehicles</option>'+vh+'</select><select id="ft-c" onchange="loadFuelTx()"><option value="">All Cards</option>'+ch+'</select><select id="ft-p" onchange="loadFuelTx()"><option value="">All Projects</option>'+ph+'</select><select id="ft-type" onchange="loadFuelTx()"><option value="">All Types</option><option value="purchase" selected>Purchase</option><option value="topup">Top-up</option><option value="transfer">Transfer</option></select><input type="date" id="ft-f" onchange="loadFuelTx()"><input type="date" id="ft-t" onchange="loadFuelTx()"><button class="btn btn-s btn-sm" onclick="document.getElementById(\'ft-v\').value=\'\';document.getElementById(\'ft-c\').value=\'\';document.getElementById(\'ft-p\').value=\'\';document.getElementById(\'ft-type\').value=\'purchase\';document.getElementById(\'ft-f\').value=\'\';document.getElementById(\'ft-t\').value=\'\';loadFuelTx()">Clear</button></div><div class="card"><div class="card-body no-pad"><div class="table-wrap" id="ft-tbl"></div></div></div>';loadFuelTx();}
