@@ -190,6 +190,39 @@ body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:e
 .stmt-page+.stmt-page{margin-top:40px;padding-top:24px;border-top:1px dashed var(--bd)}
 @media print{body.print-modal .modal,body.print-modal .modal-header,body.print-modal .modal-body,.stmt-doc,.stmt-doc tr,.stmt-doc td,.stmt-doc th{background:#fff!important}.stmt-doc thead th{background:#eee!important}.stmt-page{page-break-after:always;break-after:page}.stmt-page:last-child{page-break-after:auto;break-after:auto}.stmt-page+.stmt-page{border-top:none;margin-top:0;padding-top:0}
 .stmt-doc,.stmt-table td,.stmt-table th{color:#000!important}.stmt-doc{font-size:8.5pt}.stmt-table{width:100%!important;table-layout:fixed}.stmt-table th,.stmt-table td{padding:3px 4px!important;font-size:7.5pt!important;white-space:normal!important;word-wrap:break-word;letter-spacing:0!important}.stmt-table th:nth-child(1){width:10%}.stmt-table th:nth-child(2){width:9%}.stmt-table th:nth-child(3){width:9%}.stmt-table th:nth-child(4){width:11%}.stmt-table th:nth-child(5){width:11%}.stmt-table th:nth-child(6){width:7%}.stmt-table th:nth-child(7),.stmt-table th:nth-child(8),.stmt-table th:nth-child(9){width:10%}.stmt-table th:nth-child(10){width:13%}.stmt-wrap{overflow:visible!important}.stmt-sum,.stmt-open td,.stmt-close td{background:#f2f2f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stmt-table .badge{border:none!important;padding:0!important;background:none!important;color:#000!important}}
+
+/* Reports */
+.rpt-doc{padding:20px 24px}
+.rpt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--ac);padding-bottom:10px;margin-bottom:16px}
+.rpt-title{font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.rpt-id{display:flex;align-items:center;gap:12px}.rpt-logo{height:44px;width:44px;border-radius:6px;flex-shrink:0}
+.rpt-org{font-size:.8rem;color:var(--tx3);margin-top:2px}.rpt-meta{font-size:.78rem;color:var(--tx2);text-align:right;line-height:1.5}
+.rpt-h{margin:22px 0 8px;font-size:.95rem}
+.rpt-table{width:100%;border-collapse:collapse;margin-bottom:6px}.rpt-table td{white-space:normal}
+.rpt-total td{background:var(--sf2);font-weight:700;border-top:2px solid var(--tx)}
+.rpt-acct{width:420px!important;max-width:100%;margin:20px 0 0 auto;border:2px solid var(--tx)}
+.rpt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;background:var(--sf2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px}
+.rpt-sum span{display:block;font-size:.72rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.03em}.rpt-sum b{font-family:var(--mono)}.rpt-sum b.accent{color:var(--ac)}.rpt-sum b.danger{color:var(--dn)}
+.rpt-grand{margin-top:16px;padding:12px 16px;background:var(--sf2);border-radius:var(--radius);border:2px solid var(--tx);display:flex;justify-content:space-between;font-weight:700}
+.rpt-note{font-size:.78rem;color:var(--tx3);margin-top:10px}
+.rpt-bar{height:10px;min-width:80px;background:var(--sf2);border-radius:4px;overflow:hidden}.rpt-bar span{display:block;height:100%;background:var(--ac);border-radius:0 4px 4px 0}
+.rpt-kpis{margin-bottom:12px}
+.stmt-sign.rpt-sign{display:none}
+#print-wm{display:none}
+@media print{
+/* Printouts are always light, whichever theme is on screen */
+[data-theme="dark"],[data-theme="light"]{--bg:#fff;--sf:#fff;--sf2:#f4f4f4;--sf3:#eaeaea;--bd:#cfcfcf;--bd2:#bbb;--tx:#000;--tx2:#333;--tx3:#555;--ac:#1B5E2E;--ac2:#0369a1;--wn:#b45309}
+.rpt-noprint{display:none!important}.card{background:#fff!important}
+.rpt-doc{padding:0!important}.rpt-head{border-color:#1B5E2E!important}.rpt-title{color:#1B5E2E!important}.rpt-org,.rpt-meta,.rpt-note{color:#333!important}
+.rpt-total td{background:#f0f0f0!important;color:#000!important}.rpt-sum{background:#f4f4f4!important}.rpt-sum b,.rpt-sum span{color:#000!important}.rpt-grand{background:#f4f4f4!important;color:#000!important}
+.rpt-bar{background:#eee!important}.rpt-bar span{background:#1B5E2E!important}
+.rpt-kpis{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}.rpt-kpis .stat-card{padding:10px!important}.rpt-kpis .stat-value{font-size:13pt!important}
+.rpt-table tr{break-inside:avoid}.rpt-h{break-after:avoid}
+.stmt-sign.rpt-sign{display:grid!important;break-inside:avoid;color:#000!important}
+/* THP logo watermark on every printed page */
+#print-wm{display:block!important;position:fixed;top:50%;left:50%;width:120mm;height:120mm;transform:translate(-50%,-50%);opacity:.06;z-index:2147483647;pointer-events:none;mix-blend-mode:multiply}
+#print-wm img{width:100%;height:100%;object-fit:contain;display:block}
+}
 </style>
 </head>
 <body>
@@ -244,6 +277,7 @@ body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:e
 var API='/api',TOKEN=localStorage.getItem('fleet_token'),USER=JSON.parse(localStorage.getItem('fleet_user')||'null'),LK={},CUR_PAGE='dashboard';
 
 var LOGO='data:image/png;base64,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';
+(function(){var w=document.createElement('div');w.id='print-wm';w.setAttribute('aria-hidden','true');w.innerHTML='<img alt="" src="'+LOGO+'">';document.body.appendChild(w);})();
 document.getElementById('login-logo').src=LOGO;
 document.getElementById('topbar-logo').src=LOGO;
 var plImg=document.getElementById('print-logo');if(plImg)plImg.src=LOGO;
@@ -697,162 +731,188 @@ async function saveProj(id){var fd=new FormData(document.getElementById('pf'));v
 
 
 // ======= REPORTS =======
-async function renderReports(){var mc=document.getElementById('mc');mc.innerHTML='<div class="page-header"><div><h2>Reports</h2><div class="subtitle">Fleet analytics</div></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-export btn-sm" onclick="exportCSV(\'report.csv\')">&#128229; Export</button></div></div><div class="tabs" id="rp-tabs"><button class="tab-btn active" onclick="loadRpt(\'vehicles\',this)">Vehicles</button><button class="tab-btn" onclick="loadRpt(\'fuel\',this)">Fuel</button><button class="tab-btn" onclick="loadRpt(\'personnel\',this)">Personnel</button><button class="tab-btn" onclick="loadRpt(\'vendors\',this)">Vendors</button><button class="tab-btn" onclick="loadRpt(\'project-costs\',this)">Projects</button><button class="tab-btn" onclick="loadRpt(\'fuel-cards\',this)">Fuel Cards</button><button class="tab-btn" onclick="loadRpt(\'insurance\',this)">Insurance</button><button class="tab-btn" onclick="loadRpt(\'roadworthy\',this)">Roadworthy</button></div><div id="rp-filters"></div><div class="card"><div class="card-body no-pad" id="rp-content"></div></div>';loadRpt('vehicles');}
+var RPT={type:'overview',from:null,to:null,seq:0};
+var RPT_TABS=[['overview','Overview'],['vehicles','Vehicles'],['fuel','Fuel'],['project-costs','Projects'],['vendors','Vendors'],['personnel','Personnel'],['fuel-cards','Fuel Cards'],['insurance','Insurance'],['roadworthy','Roadworthy']];
+var RPT_TITLES={overview:'Fleet Overview Report',vehicles:'Vehicle Cost Report',fuel:'Fuel Purchase Report','project-costs':'Project Cost Report',vendors:'Vendor Spend Report',personnel:'Driver Activity Report','fuel-cards':'Fuel Card Report',insurance:'Insurance Report',roadworthy:'Roadworthy Certificate Report'};
+function rptYmd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function rptRange(k){var n=new Date(),y=n.getFullYear(),m=n.getMonth();
+  if(k==='month')return[rptYmd(new Date(y,m,1)),rptYmd(n)];
+  if(k==='last-month')return[rptYmd(new Date(y,m-1,1)),rptYmd(new Date(y,m,0))];
+  if(k==='quarter'){var q=Math.floor(m/3)*3;return[rptYmd(new Date(y,q,1)),rptYmd(n)];}
+  if(k==='last-year')return[(y-1)+'-01-01',(y-1)+'-12-31'];
+  if(k==='12m')return[rptYmd(new Date(y,m-11,1)),rptYmd(n)];
+  return[y+'-01-01',rptYmd(n)];}
+function rptPeriodText(){return 'Period: '+fmtD(RPT.from)+' – '+fmtD(RPT.to);}
+function rptQuick(k){var r=rptRange(k);RPT.from=r[0];RPT.to=r[1];loadRpt(RPT.type);}
+function rptSetDates(){var a=document.getElementById('rp-from').value,b=document.getElementById('rp-to').value;if(!a||!b)return;if(a>b){toast('The start date is after the end date','error');return;}RPT.from=a;RPT.to=b;loadRpt(RPT.type);}
+function rptHead(title,sub){var today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  return '<div class="rpt-head"><div class="rpt-id"><img class="rpt-logo" src="'+LOGO+'" alt="THP Ghana"><div><div class="rpt-title">'+esc(title)+'</div><div class="rpt-org">The Hunger Project — Ghana · Fleet Management</div></div></div><div class="rpt-meta">'+esc(sub||'')+'<br>Generated '+today+'</div></div>';}
+function rptSign(){return '<div class="stmt-sign rpt-sign"><div><div class="ln"></div>Prepared by (name, signature, date)</div><div><div class="ln"></div>Checked by (name, signature, date)</div><div><div class="ln"></div>Approved by (name, signature, date)</div></div>';}
+function rptCell(v,bold){return '<td class="cm" style="text-align:right'+(bold?';font-weight:700':'')+'">'+v+'</td>';}
+function rptExport(){var root=document.getElementById('rp-content');var ts=root?root.querySelectorAll('table'):[];if(!ts.length){toast('No data','error');return;}
+  var q=function(s){return '"'+String(s).replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"';};
+  var lines=[q(RPT_TITLES[RPT.type]||'Report'),q('The Hunger Project - Ghana')];
+  if(RPT.type!=='insurance'&&RPT.type!=='roadworthy')lines.push(q(rptPeriodText()));
+  [].forEach.call(ts,function(t){lines.push('');var cap=t.getAttribute('data-caption');if(cap)lines.push(q(cap));
+    [].forEach.call(t.querySelectorAll('tr'),function(r){lines.push([].map.call(r.querySelectorAll('th,td'),function(c){var x=[];for(var i=1;i<(+c.colSpan||1);i++)x.push('""');return [q(c.textContent)].concat(x).join(',');}).join(','));});});
+  var blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(RPT.type+'-report'+(RPT.type!=='insurance'&&RPT.type!=='roadworthy'?'-'+RPT.from+'-to-'+RPT.to:'')+'.csv');a.click();toast('Exported');}
+
+async function renderReports(){
+  if(!RPT.from){var r=rptRange('year');RPT.from=r[0];RPT.to=r[1];}
+  var tabs='';RPT_TABS.forEach(function(t){tabs+='<button class="tab-btn'+(t[0]===RPT.type?' active':'')+'" data-rpt="'+t[0]+'" onclick="loadRpt(\''+t[0]+'\',this)">'+t[1]+'</button>';});
+  document.getElementById('mc').innerHTML='<div class="page-header rpt-noprint"><div><h2>Reports</h2><div class="subtitle">Fleet costs and activity for any period. Print or export each report.</div></div><div class="header-actions"><button class="btn btn-print btn-sm" onclick="printPage()">&#128424; Print</button><button class="btn btn-export btn-sm" onclick="rptExport()">&#128229; Export</button></div></div><div class="tabs" id="rp-tabs">'+tabs+'</div><div id="rp-period"></div><div id="rp-filters"></div><div class="card"><div class="card-body no-pad" id="rp-content"></div></div>';
+  loadRpt(RPT.type);
+}
 
 async function loadRpt(type,btn){
-  if(btn)document.querySelectorAll('#rp-tabs .tab-btn').forEach(function(b){b.classList.toggle('active',b===btn);});
-  var el=document.getElementById('rp-content');var flt=document.getElementById('rp-filters');
+  var switching=!!btn||type!==RPT.type;RPT.type=type;var my=++RPT.seq;
+  document.querySelectorAll('#rp-tabs .tab-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-rpt')===type);});
+  var el=document.getElementById('rp-content');var flt=document.getElementById('rp-filters');var per=document.getElementById('rp-period');if(!el)return;
+  var dated=type!=='insurance'&&type!=='roadworthy';
+  if(dated){var qb=[['month','This month'],['last-month','Last month'],['quarter','This quarter'],['year','This year'],['12m','Last 12 months'],['last-year','Last year']];var qh='';qb.forEach(function(x){var r=rptRange(x[0]);qh+='<button class="btn btn-sm '+(r[0]===RPT.from&&r[1]===RPT.to?'btn-p':'btn-s')+'" onclick="rptQuick(\''+x[0]+'\')">'+x[1]+'</button>';});
+    per.innerHTML='<div class="toolbar" style="margin-bottom:8px"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Period:</span><input type="date" id="rp-from" value="'+RPT.from+'" onchange="rptSetDates()"><span style="color:var(--tx3);font-size:.82rem">to</span><input type="date" id="rp-to" value="'+RPT.to+'" onchange="rptSetDates()">'+qh+'</div>';}
+  else per.innerHTML='';
+  // Read filters that belong to the current report before any DOM change
+  var fuelVeh=document.getElementById('rpt-fuel-veh');var savedFV=fuelVeh&&!switching?fuelVeh.value:'';
+  var fuelProj=document.getElementById('rpt-fuel-proj');var savedFP=fuelProj&&!switching?fuelProj.value:'';
+  var covVeh=document.getElementById('cov-veh');var savedCovV=covVeh&&!switching?covVeh.value:'';
+  var covStat=document.getElementById('cov-stat');var savedCovS=covStat&&!switching?covStat.value:'';
+  if(switching)flt.innerHTML='';
   el.innerHTML='<div class="page-loading" style="min-height:200px"><div class="spinner"></div></div>';
-  var data;
-  // Read existing filter values BEFORE any DOM changes
-  var fuelFrom=document.getElementById('rpt-fuel-from');var savedFF=fuelFrom?fuelFrom.value:'';
-  var fuelTo=document.getElementById('rpt-fuel-to');var savedFT=fuelTo?fuelTo.value:'';
-  var fuelVeh=document.getElementById('rpt-fuel-veh');var savedFV=fuelVeh?fuelVeh.value:'';
-  var fuelProj=document.getElementById('rpt-fuel-proj');var savedFP=fuelProj?fuelProj.value:'';
-  var fcFrom=document.getElementById('fc-from');var savedCF=fcFrom?fcFrom.value:'';
-  var fcTo=document.getElementById('fc-to');var savedCT=fcTo?fcTo.value:'';
-  // Clear filters only when switching tabs
-  if(btn)flt.innerHTML='';
-  // Build query params
-  var qp='';
+  var qp=dated?'?date_from='+RPT.from+'&date_to='+RPT.to:'';
   if(type==='fuel'){
-    var parts=[];
-    if(savedFF)parts.push('date_from='+savedFF);
-    if(savedFT)parts.push('date_to='+savedFT);
-    if(savedFV)parts.push('vehicle_id='+savedFV);
-    if(savedFP)parts.push('project_id='+savedFP);
-    if(parts.length)qp='?'+parts.join('&');
-    // Build filter UI (always rebuild to ensure it exists)
-    var vh2='';(LK.vehicles||[]).forEach(function(v){vh2+='<option value="'+v.id+'"'+(v.id==savedFV?' selected':'')+'>'+((v.registration?v.registration+' \u2014 ':'')+v.unit_number)+'</option>';});
+    if(savedFV)qp+='&vehicle_id='+savedFV;
+    if(savedFP)qp+='&project_id='+savedFP;
+    var vh2='';(LK.vehicles||[]).forEach(function(v){vh2+='<option value="'+v.id+'"'+(v.id==savedFV?' selected':'')+'>'+esc((v.registration?v.registration+' — ':'')+v.unit_number)+'</option>';});
     var ph2='';(LK.projects||[]).forEach(function(p){ph2+='<option value="'+p.id+'"'+(p.id==savedFP?' selected':'')+'>'+esc(p.name)+'</option>';});
-    flt.innerHTML='<div class="toolbar" style="margin-bottom:0"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Filter:</span><input type="date" id="rpt-fuel-from" value="'+savedFF+'" onchange="loadRpt(\'fuel\')"><span style="color:var(--tx3);font-size:.82rem">to</span><input type="date" id="rpt-fuel-to" value="'+savedFT+'" onchange="loadRpt(\'fuel\')"><select id="rpt-fuel-veh" onchange="loadRpt(\'fuel\')"><option value="">All Vehicles</option>'+vh2+'</select><select id="rpt-fuel-proj" onchange="loadRpt(\'fuel\')"><option value="">All Projects</option>'+ph2+'</select><button class="btn btn-s btn-sm" onclick="document.getElementById(\'rpt-fuel-from\').value=\'\';document.getElementById(\'rpt-fuel-to\').value=\'\';document.getElementById(\'rpt-fuel-veh\').value=\'\';document.getElementById(\'rpt-fuel-proj\').value=\'\';loadRpt(\'fuel\')">Clear</button></div>';
-  }
-  if(type==='fuel-cards'){
-    // Default to current month if no filter set yet, so data ALWAYS matches the displayed period
-    if(!savedCF||!savedCT){
-      var _now=new Date();
-      if(!savedCF)savedCF=new Date(_now.getFullYear(),_now.getMonth(),1).toISOString().slice(0,10);
-      if(!savedCT)savedCT=_now.toISOString().slice(0,10);
-    }
-    qp='?date_from='+savedCF+'&date_to='+savedCT;
+    flt.innerHTML='<div class="toolbar" style="margin-bottom:8px"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Filter:</span><select id="rpt-fuel-veh" onchange="loadRpt(\'fuel\')"><option value="">All Vehicles</option>'+vh2+'</select><select id="rpt-fuel-proj" onchange="loadRpt(\'fuel\')"><option value="">All Projects</option>'+ph2+'</select><button class="btn btn-s btn-sm" onclick="document.getElementById(\'rpt-fuel-veh\').value=\'\';document.getElementById(\'rpt-fuel-proj\').value=\'\';loadRpt(\'fuel\')">Clear</button></div>';
   }
   if(type==='insurance'||type==='roadworthy'){
-    var covVeh=document.getElementById('cov-veh');var savedCovV=covVeh?covVeh.value:'';
-    var covStat=document.getElementById('cov-stat');var savedCovS=covStat?covStat.value:'';
     var cvparts=[];
     if(savedCovV)cvparts.push('vehicle_id='+savedCovV);
     if(savedCovS)cvparts.push('status='+savedCovS);
     if(cvparts.length)qp='?'+cvparts.join('&');
-    var cvh='';(LK.vehicles||[]).forEach(function(v){cvh+='<option value="'+v.id+'"'+(v.id==savedCovV?' selected':'')+'>'+((v.registration?v.registration+' \u2014 ':'')+v.unit_number)+'</option>';});
+    var cvh='';(LK.vehicles||[]).forEach(function(v){cvh+='<option value="'+v.id+'"'+(v.id==savedCovV?' selected':'')+'>'+esc((v.registration?v.registration+' — ':'')+v.unit_number)+'</option>';});
     var statuses=[['','All Statuses'],['valid','Valid'],['expiring','Expiring (30d)'],['expired','Expired']];
     var cvs='';statuses.forEach(function(s){cvs+='<option value="'+s[0]+'"'+(s[0]===savedCovS?' selected':'')+'>'+s[1]+'</option>';});
-    flt.innerHTML='<div class="toolbar" style="margin-bottom:0"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Filter:</span><select id="cov-veh" onchange="loadRpt(\''+type+'\')"><option value="">All Vehicles</option>'+cvh+'</select><select id="cov-stat" onchange="loadRpt(\''+type+'\')">'+cvs+'</select><button class="btn btn-s btn-sm" onclick="document.getElementById(\'cov-veh\').value=\'\';document.getElementById(\'cov-stat\').value=\'\';loadRpt(\''+type+'\')">Clear</button></div>';
+    flt.innerHTML='<div class="toolbar" style="margin-bottom:8px"><span style="font-size:.82rem;color:var(--tx2);font-weight:500">Filter:</span><select id="cov-veh" onchange="loadRpt(\''+type+'\')"><option value="">All Vehicles</option>'+cvh+'</select><select id="cov-stat" onchange="loadRpt(\''+type+'\')">'+cvs+'</select><button class="btn btn-s btn-sm" onclick="document.getElementById(\'cov-veh\').value=\'\';document.getElementById(\'cov-stat\').value=\'\';loadRpt(\''+type+'\')">Clear</button></div>';
   }
-  try{data=await get('/reports/'+type+qp);}catch(err){el.innerHTML='<div class="empty-state"><p>Error: '+esc(err.message)+'</p></div>';return;}
+  var data;
+  try{data=await get('/reports/'+type+qp);}catch(err){if(my===RPT.seq)el.innerHTML='<div class="empty-state"><p>Error: '+esc(err.message)+'</p></div>';return;}
+  if(my!==RPT.seq)return;
+  var head=rptHead(RPT_TITLES[type],dated?rptPeriodText():'Status as at today');
+  var G='GH₵';
+  var h='<div class="rpt-doc">'+head;
 
-  if(type==='vehicles'){
-    var h='<table><thead><tr><th>Reg</th><th>Unit</th><th>Make/Model</th><th>Dept</th><th>Fuel Cost</th><th>Maint Cost</th><th>Ins</th><th>Total</th></tr></thead><tbody>';
-    data.forEach(function(v){h+='<tr><td class="cp cm">'+esc(v.registration)+'</td><td class="cm">'+esc(v.unit_number)+'</td><td>'+esc(v.make||'')+' '+esc(v.model||'')+'</td><td>'+esc(v.department||'\u2014')+'</td><td class="cm">GH\u20B5'+fmt(v.total_fuel_cost)+'</td><td class="cm">GH\u20B5'+fmt(v.total_maint_cost)+'</td><td class="cm">GH\u20B5'+fmt(v.insurance_cost)+'</td><td class="cm" style="font-weight:700">GH\u20B5'+fmt(v.total_cost)+'</td></tr>';});
-    h+='</tbody></table>';el.innerHTML=h;
+  if(type==='overview'){
+    var t=data.totals,pv=data.previous||{},dc=data.documents||{};
+    var chg=function(cur,prev,lowGood){if(!prev)return '<div class="stat-sub">No figures for the previous '+data.period.days+' days</div>';var p=Math.round((cur-prev)/prev*100);var up=p>0;return '<div class="stat-sub">'+(up?'▲ ':p<0?'▼ ':'')+(up?'+':'')+p+'% on the previous '+data.period.days+' days</div>';};
+    h+='<div class="stat-grid rpt-kpis">';
+    h+='<div class="stat-card"><div class="stat-label">Running cost (fuel + maintenance)</div><div class="stat-value">'+G+fmt(t.total_cost)+'</div>'+chg(t.total_cost,(pv.fuel_cost||0)+(pv.maint_cost||0))+'</div>';
+    h+='<div class="stat-card"><div class="stat-label">Fuel bought</div><div class="stat-value accent">'+G+fmt(t.fuel_cost)+'</div><div class="stat-sub">'+fmt(t.litres)+' litres in '+t.fills+' fills</div>'+chg(t.fuel_cost,pv.fuel_cost)+'</div>';
+    h+='<div class="stat-card"><div class="stat-label">Average price per litre</div><div class="stat-value">'+(t.avg_price==null?'—':G+fmt(t.avg_price))+'</div><div class="stat-sub">Card top-ups: '+G+fmt(t.topups)+' ('+t.topup_count+')</div></div>';
+    h+='<div class="stat-card"><div class="stat-label">Maintenance</div><div class="stat-value warning">'+G+fmt(t.maint_cost)+'</div><div class="stat-sub">'+t.maint_jobs+' jobs</div>'+chg(t.maint_cost,pv.maint_cost)+'</div>';
+    h+='<div class="stat-card"><div class="stat-label">Trips logged</div><div class="stat-value blue">'+t.trips+'</div><div class="stat-sub">'+fmt(t.km,0)+' km recorded</div></div>';
+    h+='<div class="stat-card"><div class="stat-label">Vehicles with activity</div><div class="stat-value">'+t.active_vehicles+' <span style="font-size:.9rem;color:var(--tx3)">of '+t.fleet_size+'</span></div><div class="stat-sub">Insurance: '+(dc.insurance_expired||0)+' expired, '+(dc.insurance_expiring||0)+' due in 30 days<br>Roadworthy: '+(dc.roadworthy_expired||0)+' expired, '+(dc.roadworthy_expiring||0)+' due in 30 days</div></div>';
+    h+='</div>';
+    // Month by month, with a bar for the running cost
+    var mx=0;data.monthly.forEach(function(m){mx=Math.max(mx,m.fuel_cost+m.maint_cost);});
+    var tot={f:0,l:0,n:0,m:0,tr:0,k:0};
+    h+='<h4 class="rpt-h">Month by month</h4><table class="rpt-table" data-caption="Month by month"><thead><tr><th>Month</th><th style="width:30%">Running cost</th><th style="text-align:right">Fuel ('+G+')</th><th style="text-align:right">Litres</th><th style="text-align:right">Fills</th><th style="text-align:right">Maintenance ('+G+')</th><th style="text-align:right">Total ('+G+')</th><th style="text-align:right">Trips</th><th style="text-align:right">Km</th></tr></thead><tbody>';
+    data.monthly.forEach(function(m){var c=m.fuel_cost+m.maint_cost;tot.f+=m.fuel_cost;tot.l+=m.litres;tot.n+=m.fills;tot.m+=m.maint_cost;tot.tr+=m.trips;tot.k+=m.km;
+      var lbl=new Date(m.month+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+      h+='<tr><td>'+lbl+'</td><td><div class="rpt-bar" title="'+lbl+': '+G+fmt(c)+'"><span style="width:'+(mx>0?Math.max(c>0?1:0,c/mx*100):0).toFixed(1)+'%"></span></div></td>'+rptCell(fmt(m.fuel_cost))+rptCell(fmt(m.litres))+rptCell(m.fills)+rptCell(fmt(m.maint_cost))+rptCell(fmt(c),1)+rptCell(m.trips)+rptCell(fmt(m.km,0))+'</tr>';});
+    h+='<tr class="rpt-total"><td colspan="2">Total</td>'+rptCell(fmt(tot.f),1)+rptCell(fmt(tot.l),1)+rptCell(tot.n,1)+rptCell(fmt(tot.m),1)+rptCell(fmt(tot.f+tot.m),1)+rptCell(tot.tr,1)+rptCell(fmt(tot.k,0),1)+'</tr></tbody></table>';
+    // Vehicles
+    h+='<h4 class="rpt-h">Cost by vehicle</h4><table class="rpt-table" data-caption="Cost by vehicle"><thead><tr><th>Vehicle</th><th>Make / model</th><th style="text-align:right">Fuel ('+G+')</th><th style="text-align:right">Maintenance ('+G+')</th><th style="text-align:right">Total ('+G+')</th><th style="text-align:right">Share</th><th style="text-align:right">Litres</th><th style="text-align:right">Trips</th><th style="text-align:right">Km</th></tr></thead><tbody>';
+    if(!data.vehicles.length)h+='<tr><td colspan="9" style="text-align:center;padding:16px;color:var(--tx3)">No vehicle costs in this period</td></tr>';
+    data.vehicles.forEach(function(v){h+='<tr><td class="cp cm">'+esc(v.registration||v.unit_number)+(v.registration&&v.unit_number?' <span style="color:var(--tx3);font-weight:400">'+esc(v.unit_number)+'</span>':'')+'</td><td>'+esc([v.make,v.model].filter(Boolean).join(' ')||'—')+'</td>'+rptCell(fmt(v.fuel_cost))+rptCell(fmt(v.maint_cost))+rptCell(fmt(v.total_cost),1)+rptCell(t.total_cost>0?Math.round(v.total_cost/t.total_cost*100)+'%':'—')+rptCell(fmt(v.litres))+rptCell(v.trips)+rptCell(v.km?fmt(v.km,0):'—')+'</tr>';});
+    h+='</tbody></table>';
+    // Projects
+    h+='<h4 class="rpt-h">Cost by project</h4><table class="rpt-table" data-caption="Cost by project"><thead><tr><th>Code</th><th>Project</th><th style="text-align:right">Fuel ('+G+')</th><th style="text-align:right">Maintenance ('+G+')</th><th style="text-align:right">Total ('+G+')</th><th style="text-align:right">Share</th><th style="text-align:right">Trips</th><th style="text-align:right">Km</th><th style="text-align:right">Vehicles</th></tr></thead><tbody>';
+    var pt=0;data.projects.forEach(function(p){pt+=p.total_cost;});
+    if(!data.projects.length)h+='<tr><td colspan="9" style="text-align:center;padding:16px;color:var(--tx3)">No project costs in this period</td></tr>';
+    data.projects.forEach(function(p){h+='<tr><td class="cp cm">'+esc(p.code||'—')+'</td><td>'+esc(p.name)+'</td>'+rptCell(fmt(p.fuel_cost))+rptCell(fmt(p.maint_cost))+rptCell(fmt(p.total_cost),1)+rptCell(pt>0?Math.round(p.total_cost/pt*100)+'%':'—')+rptCell(p.trips)+rptCell(p.km?fmt(p.km,0):'—')+rptCell(p.vehicles)+'</tr>';});
+    var unalloc=t.total_cost-pt;if(data.projects.length&&unalloc>0.5)h+='<tr><td></td><td style="color:var(--tx3)">Not linked to a project</td><td colspan="2"></td>'+rptCell(fmt(unalloc))+'<td colspan="4"></td></tr>';
+    h+='</tbody></table>';
+    if(t.fills&&!t.km)h+='<p class="rpt-note">Km figures come from trips with odometer readings. None were recorded in this period. Fuel Watch shows km per litre from the odometer at each fill.</p>';
+  }else if(type==='vehicles'){
+    var s={f:0,m:0,i:0,r:0,t:0};
+    h+='<table class="rpt-table"><thead><tr><th>Reg</th><th>Unit</th><th>Make/Model</th><th>Dept</th><th style="text-align:right">Fuel ('+G+')</th><th style="text-align:right">Maintenance ('+G+')</th><th style="text-align:right">Insurance ('+G+')</th><th style="text-align:right">Roadworthy ('+G+')</th><th style="text-align:right">Total ('+G+')</th></tr></thead><tbody>';
+    data.forEach(function(v){s.f+=+v.total_fuel_cost||0;s.m+=+v.total_maint_cost||0;s.i+=+v.insurance_cost||0;s.r+=+v.roadworthy_cost||0;s.t+=+v.total_cost||0;
+      h+='<tr><td class="cp cm">'+esc(v.registration)+'</td><td class="cm">'+esc(v.unit_number)+'</td><td>'+esc(v.make||'')+' '+esc(v.model||'')+'</td><td>'+esc(v.department||'—')+'</td>'+rptCell(fmt(v.total_fuel_cost))+rptCell(fmt(v.total_maint_cost))+rptCell(fmt(v.insurance_cost))+rptCell(fmt(v.roadworthy_cost))+rptCell(fmt(v.total_cost),1)+'</tr>';});
+    h+='<tr class="rpt-total"><td colspan="4">Total ('+data.length+' vehicles)</td>'+rptCell(fmt(s.f),1)+rptCell(fmt(s.m),1)+rptCell(fmt(s.i),1)+rptCell(fmt(s.r),1)+rptCell(fmt(s.t),1)+'</tr></tbody></table>';
+    h+='<p class="rpt-note">Fuel and maintenance are for the period. Insurance and roadworthy are each vehicle\'s current yearly cost.</p>';
   }else if(type==='fuel'){
-    var groups={},order=[];
-    data.forEach(function(f){var vk=esc(f.registration||f.unit_number||'Unknown');if(!groups[vk]){groups[vk]={rows:[],tL:0,tC:0,unit:f.unit_number||''};order.push(vk);}groups[vk].rows.push(f);groups[vk].tL+=Number(f.litres)||0;groups[vk].tC+=Number(f.total_cost)||0;});
-    var h='<div style="padding:12px 20px">';var gL=0,gC=0;
-    order.forEach(function(vk){var g=groups[vk];gL+=g.tL;gC+=g.tC;
-    h+='<h4 style="margin:20px 0 8px;font-size:.95rem"><span style="color:var(--ac)">Vehicle:</span> <strong>'+esc(g.unit)+' \u2014 '+vk+'</strong></h4>';
-    h+='<table style="width:100%;margin-bottom:4px"><thead><tr><th>Date</th><th>Station</th><th>Driver</th><th>Location</th><th>Litres</th><th>Cost/L</th><th>Total</th><th>Distance</th><th>Ref</th></tr></thead><tbody>';
+    var groups={},order=[],gL=0,gC=0,gN=0;
+    data.forEach(function(f){var vk=f.registration||f.unit_number||'Unknown';if(!groups[vk]){groups[vk]={rows:[],tL:0,tC:0,unit:f.unit_number||''};order.push(vk);}groups[vk].rows.push(f);groups[vk].tL+=Number(f.litres)||0;groups[vk].tC+=Number(f.total_cost)||0;gL+=Number(f.litres)||0;gC+=Number(f.total_cost)||0;gN++;});
+    h+='<div class="rpt-sum"><div><span>Fills</span><b>'+gN+'</b></div><div><span>Litres</span><b>'+fmt(gL)+'</b></div><div><span>Total cost</span><b>'+G+fmt(gC)+'</b></div><div><span>Average per litre</span><b>'+(gL>0?G+fmt(gC/gL):'—')+'</b></div><div><span>Vehicles</span><b>'+order.length+'</b></div></div>';
+    order.forEach(function(vk){var g=groups[vk];
+    h+='<h4 class="rpt-h"><span style="color:var(--ac)">Vehicle:</span> '+esc(g.unit)+' — '+esc(vk)+'</h4>';
+    h+='<table class="rpt-table" data-caption="'+esc(g.unit+' - '+vk)+'"><thead><tr><th>Date</th><th>Station</th><th>Driver</th><th>Location</th><th style="text-align:right">Litres</th><th style="text-align:right">Cost/L</th><th style="text-align:right">Total ('+G+')</th><th style="text-align:right">Distance</th><th>Ref</th></tr></thead><tbody>';
     g.rows.forEach(function(f){var dist=(f.odometer_end&&f.odometer_start)?(f.odometer_end-f.odometer_start):null;
-    h+='<tr><td>'+fmtD(f.transaction_date)+'</td><td>'+esc(f.station||'\u2014')+'</td><td>'+esc(f.driver||'\u2014')+'</td><td>'+esc(f.location||'\u2014')+'</td><td class="cm">'+fmt(f.litres,3)+'</td><td class="cm">GH\u20B5'+fmt(f.cost_per_litre)+'</td><td class="cm" style="font-weight:600">GH\u20B5'+fmt(f.total_cost)+'</td><td class="cm">'+(dist?dist.toLocaleString()+' km':'\u2014')+'</td><td>'+esc(f.reference||f.project||'\u2014')+'</td></tr>';});
-    h+='<tr style="background:var(--sf2);font-weight:700"><td colspan="4" style="text-align:right;padding:8px 16px;border-top:2px solid var(--tx)">Total group:</td><td class="cm" style="padding:8px 16px;border-top:2px solid var(--tx)">'+fmt(g.tL,3)+'</td><td style="border-top:2px solid var(--tx)"></td><td class="cm" style="padding:8px 16px;border-top:2px solid var(--tx)">GH\u20B5'+fmt(g.tC)+'</td><td colspan="2" style="border-top:2px solid var(--tx)"></td></tr></tbody></table>';});
-    if(order.length>1)h+='<div style="margin-top:16px;padding:12px 16px;background:var(--sf2);border-radius:var(--radius);border:2px solid var(--tx);display:flex;justify-content:space-between;font-weight:700"><span>GRAND TOTAL</span><span>'+fmt(gL,3)+' litres \u2022 GH\u20B5'+fmt(gC)+'</span></div>';
-    if(!order.length)h+='<div class="empty-state"><p>No fuel data</p></div>';
-    h+='</div>';el.innerHTML=h;
+    h+='<tr><td>'+fmtD(f.transaction_date)+'</td><td>'+esc(f.station||'—')+'</td><td>'+esc(f.driver||'—')+'</td><td>'+esc(f.location||'—')+'</td>'+rptCell(fmt(f.litres,3))+rptCell(fmt(f.cost_per_litre))+rptCell(fmt(f.total_cost),1)+rptCell(dist?dist.toLocaleString()+' km':'—')+'<td>'+esc(f.reference||f.project||'—')+'</td></tr>';});
+    h+='<tr class="rpt-total"><td colspan="4">Vehicle total ('+g.rows.length+' fills)</td>'+rptCell(fmt(g.tL,3),1)+'<td></td>'+rptCell(fmt(g.tC),1)+'<td colspan="2"></td></tr></tbody></table>';});
+    if(order.length>1)h+='<div class="rpt-grand"><span>GRAND TOTAL</span><span>'+fmt(gL,3)+' litres • '+G+fmt(gC)+'</span></div>';
+    if(!order.length)h+='<div class="empty-state"><p>No fuel bought in this period</p></div>';
   }else if(type==='personnel'){
-    var h='<table><thead><tr><th>Emp #</th><th>Name</th><th>Title</th><th>Dept</th><th>Phone</th><th>Licence Exp</th><th>Health Exp</th><th>Trips</th><th>Total KM</th></tr></thead><tbody>';
-    data.forEach(function(d){h+='<tr><td class="cm">'+esc(d.employee_number||'\u2014')+'</td><td class="cp">'+esc(d.first_name)+' '+esc(d.last_name)+'</td><td>'+esc(d.job_title||'\u2014')+'</td><td>'+esc(d.department||'\u2014')+'</td><td>'+esc(d.phone||'\u2014')+'</td><td>'+fmtD(d.licence_expiry)+'</td><td>'+fmtD(d.health_expiry)+'</td><td>'+d.total_trips+'</td><td class="cm">'+Number(d.total_km).toLocaleString()+'</td></tr>';});
-    h+='</tbody></table>';el.innerHTML=h;
+    var tt=0,tk=0;
+    h+='<table class="rpt-table"><thead><tr><th>Emp #</th><th>Name</th><th>Title</th><th>Dept</th><th>Phone</th><th>Licence Exp</th><th>Health Exp</th><th style="text-align:right">Trips</th><th style="text-align:right">Km</th></tr></thead><tbody>';
+    data.forEach(function(d){tt+=+d.total_trips||0;tk+=+d.total_km||0;h+='<tr><td class="cm">'+esc(d.employee_number||'—')+'</td><td class="cp">'+esc(d.first_name)+' '+esc(d.last_name)+'</td><td>'+esc(d.job_title||'—')+'</td><td>'+esc(d.department||'—')+'</td><td>'+esc(d.phone||'—')+'</td><td>'+fmtD(d.licence_expiry)+'</td><td>'+fmtD(d.health_expiry)+'</td>'+rptCell(d.total_trips)+rptCell(Number(d.total_km).toLocaleString())+'</tr>';});
+    h+='<tr class="rpt-total"><td colspan="7">Total ('+data.length+' drivers)</td>'+rptCell(tt,1)+rptCell(tk.toLocaleString(),1)+'</tr></tbody></table>';
   }else if(type==='vendors'){
-    var h='<table><thead><tr><th>Name</th><th>Category</th><th>Fuel Spend</th><th>Maint Spend</th><th>Total</th></tr></thead><tbody>';
-    data.forEach(function(v){h+='<tr><td class="cp">'+esc(v.name)+'</td><td><span class="badge bb">'+esc(v.category||'\u2014')+'</span></td><td class="cm">GH\u20B5'+fmt(v.fuel_spend)+'</td><td class="cm">GH\u20B5'+fmt(v.maint_spend)+'</td><td class="cm" style="font-weight:700">GH\u20B5'+fmt(v.total_spend)+'</td></tr>';});
-    h+='</tbody></table>';el.innerHTML=h;
+    var vf=0,vm=0;
+    h+='<table class="rpt-table"><thead><tr><th>Name</th><th>Category</th><th style="text-align:right">Fuel ('+G+')</th><th style="text-align:right">Maintenance ('+G+')</th><th style="text-align:right">Total ('+G+')</th><th style="text-align:right">Share</th></tr></thead><tbody>';
+    var vt=0;data.forEach(function(v){vt+=+v.total_spend||0;});
+    data.forEach(function(v){vf+=+v.fuel_spend||0;vm+=+v.maint_spend||0;h+='<tr><td class="cp">'+esc(v.name)+'</td><td><span class="badge bb">'+esc(v.category||'—')+'</span></td>'+rptCell(fmt(v.fuel_spend))+rptCell(fmt(v.maint_spend))+rptCell(fmt(v.total_spend),1)+rptCell(vt>0?Math.round((+v.total_spend||0)/vt*100)+'%':'—')+'</tr>';});
+    h+='<tr class="rpt-total"><td colspan="2">Total ('+data.length+' vendors)</td>'+rptCell(fmt(vf),1)+rptCell(fmt(vm),1)+rptCell(fmt(vf+vm),1)+'<td></td></tr></tbody></table>';
   }else if(type==='project-costs'){
-    var h='<table><thead><tr><th>Code</th><th>Project</th><th>Fuel Cost</th><th>Maint Cost</th><th>Vehicles</th><th>Trips</th></tr></thead><tbody>';
-    data.forEach(function(p){h+='<tr><td class="cp cm">'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td class="cm">GH\u20B5'+fmt(p.fuel_cost)+'</td><td class="cm">GH\u20B5'+fmt(p.maint_cost)+'</td><td>'+p.vehicles_used+'</td><td>'+p.trips+'</td></tr>';});
-    h+='</tbody></table>';el.innerHTML=h;
+    var a={f:0,m:0,t:0};
+    h+='<table class="rpt-table"><thead><tr><th>Code</th><th>Project</th><th style="text-align:right">Fuel ('+G+')</th><th style="text-align:right">Maintenance ('+G+')</th><th style="text-align:right">Total ('+G+')</th><th style="text-align:right">Vehicles</th><th style="text-align:right">Trips</th></tr></thead><tbody>';
+    data.forEach(function(p){var tc=(+p.fuel_cost||0)+(+p.maint_cost||0);a.f+=+p.fuel_cost||0;a.m+=+p.maint_cost||0;a.t+=+p.trips||0;h+='<tr><td class="cp cm">'+esc(p.code)+'</td><td>'+esc(p.name)+'</td>'+rptCell(fmt(p.fuel_cost))+rptCell(fmt(p.maint_cost))+rptCell(fmt(tc),1)+rptCell(p.vehicles_used)+rptCell(p.trips)+'</tr>';});
+    h+='<tr class="rpt-total"><td colspan="2">Total ('+data.length+' projects)</td>'+rptCell(fmt(a.f),1)+rptCell(fmt(a.m),1)+rptCell(fmt(a.f+a.m),1)+'<td></td>'+rptCell(a.t,1)+'</tr></tbody></table>';
   }else if(type==='fuel-cards'){
     var fc=data;if(!fc||!fc.cards){el.innerHTML='<div class="empty-state"><p>No fuel card data</p></div>';return;}
-    // Period date filter UI with preserved values
-    var now=new Date();var firstDay=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10);var today=now.toISOString().slice(0,10);
-    var periodFrom=savedCF||firstDay;var periodTo=savedCT||today;
-    flt.innerHTML='<div class="toolbar" style="margin-bottom:0"><span style="font-size:.85rem;color:var(--tx2);font-weight:500">Period:</span><input type="date" id="fc-from" value="'+periodFrom+'" onchange="loadRpt(\'fuel-cards\')"><span style="color:var(--tx3)">to</span><input type="date" id="fc-to" value="'+periodTo+'" onchange="loadRpt(\'fuel-cards\')"><button class="btn btn-s btn-sm" onclick="document.getElementById(\'fc-from\').value=\'\';document.getElementById(\'fc-to\').value=\'\';loadRpt(\'fuel-cards\')">Clear</button></div>';
-    // Read period dates from filters (may already exist)
-    var pfrom=document.getElementById('fc-from');var pto=document.getElementById('fc-to');
-    var periodFrom=pfrom?pfrom.value:firstDay;var periodTo=pto?pto.value:today;
-    // Compute period totals per card and overall (use period_end_balance, not current_balance)
+    // Period accounting: Opening + Top-ups - Purchases = Closing (closing uses the balance at the end of the period)
     var tBal=0,tPeriodTop=0,tPeriodExp=0;
-    fc.cards.forEach(function(c){
-      var pTop=Number(c.total_topups)||0;var pExp=Number(c.total_expenses)||0;
-      tBal+=Number(c.period_end_balance!=null?c.period_end_balance:c.current_balance||0);tPeriodTop+=pTop;tPeriodExp+=pExp;
-    });
-    // For period accounting: Opening = Closing - TopUps(period) + Purchases(period)
-    // The proper flow: Opening + TopUps - Purchases = Closing
-    var closingBal=tBal;
-    var openingBal=closingBal-tPeriodTop+tPeriodExp;
-    var totalAvail=openingBal+tPeriodTop;
-    var h='<div style="padding:24px"><div style="text-align:center;margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid var(--tx)"><h3 style="font-size:1.4rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em">FUEL CARD REPORT</h3><p style="color:var(--tx3);font-size:.85rem">The Hunger Project \u2014 Ghana</p><p style="color:var(--tx2);font-size:.82rem;margin-top:4px">Period: '+fmtD(periodFrom)+' \u2014 '+fmtD(periodTo)+'</p></div>';
-    h+='<table style="width:100%;border:2px solid var(--tx);border-collapse:collapse"><thead><tr><th style="border:1px solid var(--bd);background:var(--sf3);color:var(--tx);text-transform:none;padding:10px 12px">Card Number</th><th style="border:1px solid var(--bd);background:var(--sf3);color:var(--tx);text-transform:none;padding:10px 12px">Type</th><th style="border:1px solid var(--bd);background:var(--sf3);color:var(--tx);text-transform:none;padding:10px 12px">Vehicle</th><th style="border:1px solid var(--bd);background:var(--sf3);color:var(--tx);text-transform:none;padding:10px 12px;text-align:right">Balance (GH\u20B5)</th><th style="border:1px solid var(--bd);background:var(--sf3);color:var(--tx);text-transform:none;padding:10px 12px">Status</th></tr></thead><tbody>';
+    fc.cards.forEach(function(c){tBal+=Number(c.period_end_balance!=null?c.period_end_balance:c.current_balance||0);tPeriodTop+=Number(c.total_topups)||0;tPeriodExp+=Number(c.total_expenses)||0;});
+    var closingBal=tBal,openingBal=closingBal-tPeriodTop+tPeriodExp,totalAvail=openingBal+tPeriodTop;
+    h+='<table class="rpt-table"><thead><tr><th>Card Number</th><th>Type</th><th>Vehicle</th><th style="text-align:right">Top-ups ('+G+')</th><th style="text-align:right">Purchases ('+G+')</th><th style="text-align:right">Balance ('+G+')</th><th>Status</th></tr></thead><tbody>';
     fc.cards.forEach(function(c){var bal=Number(c.period_end_balance!=null?c.period_end_balance:c.current_balance||0);var status=bal<=0?'<span style="color:var(--dn);font-weight:600">EMPTY</span>':bal<=500?'<span style="color:var(--wn)">Low</span>':'Active';var veh=c.registration?esc(c.registration)+' / '+esc(c.unit_number||''):c.unit_number?esc(c.unit_number):'Unassigned';
-    h+='<tr><td style="border:1px solid var(--bd);padding:8px 12px" class="cm">'+esc(c.card_number)+'</td><td style="border:1px solid var(--bd);padding:8px 12px">'+esc(c.card_type||'GO CARD')+'</td><td style="border:1px solid var(--bd);padding:8px 12px">'+veh+'</td><td style="border:1px solid var(--bd);padding:8px 12px;text-align:right;font-family:var(--mono)">'+fmt(bal)+'</td><td style="border:1px solid var(--bd);padding:8px 12px">'+status+'</td></tr>';});
-    h+='<tr style="background:var(--sf2)"><td colspan="3" style="border:2px solid var(--tx);padding:10px 12px;text-align:center;font-weight:700">TOTAL BALANCE</td><td style="border:2px solid var(--tx);padding:10px 12px;text-align:right;font-family:var(--mono);font-weight:700">'+fmt(closingBal)+'</td><td style="border:2px solid var(--tx);padding:10px 12px"></td></tr></tbody></table>';
-    h+='<table style="margin-top:24px;margin-left:auto;width:400px;border:2px solid var(--tx);border-collapse:collapse"><tbody>';
-    h+='<tr style="background:var(--sf3)"><td colspan="2" style="border:1px solid var(--bd);padding:8px 12px;font-weight:700;text-align:center">ACCOUNT SUMMARY (Period)</td></tr>';
-    h+='<tr><td style="border:1px solid var(--bd);padding:8px 12px;font-weight:600">Opening Balance (b/f)</td><td style="border:1px solid var(--bd);padding:8px 12px;text-align:right;font-family:var(--mono)">'+fmt(openingBal)+'</td></tr>';
-    h+='<tr><td style="border:1px solid var(--bd);padding:8px 12px;font-weight:600">Top-ups this period</td><td style="border:1px solid var(--bd);padding:8px 12px;text-align:right;font-family:var(--mono);color:var(--ac)">+'+fmt(tPeriodTop)+'</td></tr>';
-    h+='<tr style="background:var(--sf2)"><td style="border:1px solid var(--bd);padding:8px 12px;font-weight:700">Total Available</td><td style="border:1px solid var(--bd);padding:8px 12px;text-align:right;font-family:var(--mono);font-weight:700">'+fmt(totalAvail)+'</td></tr>';
-    h+='<tr><td style="border:1px solid var(--bd);padding:8px 12px;font-weight:600">Fuel Purchases this period</td><td style="border:1px solid var(--bd);padding:8px 12px;text-align:right;font-family:var(--mono);color:var(--dn)">-'+fmt(tPeriodExp)+'</td></tr>';
-    h+='<tr style="background:var(--sf2)"><td style="border:2px solid var(--tx);padding:8px 12px;font-weight:700">Closing Balance (c/f)</td><td style="border:2px solid var(--tx);padding:8px 12px;text-align:right;font-family:var(--mono);font-weight:700;text-decoration:double underline">'+fmt(closingBal)+'</td></tr>';
-    h+='</tbody></table></div>';el.innerHTML=h;
+    h+='<tr><td class="cm">'+esc(c.card_number)+'</td><td>'+esc(c.card_type||'GO CARD')+'</td><td>'+veh+'</td>'+rptCell(fmt(c.total_topups))+rptCell(fmt(c.total_expenses))+rptCell(fmt(bal),1)+'<td>'+status+'</td></tr>';});
+    h+='<tr class="rpt-total"><td colspan="3">Total ('+fc.cards.length+' cards)</td>'+rptCell(fmt(tPeriodTop),1)+rptCell(fmt(tPeriodExp),1)+rptCell(fmt(closingBal),1)+'<td></td></tr></tbody></table>';
+    h+='<table class="rpt-table rpt-acct"><tbody>';
+    h+='<tr class="rpt-total"><td colspan="2" style="text-align:center">ACCOUNT SUMMARY (Period)</td></tr>';
+    h+='<tr><td style="font-weight:600">Opening Balance (b/f)</td>'+rptCell(fmt(openingBal))+'</tr>';
+    h+='<tr><td style="font-weight:600">Top-ups this period</td><td class="cm" style="text-align:right;color:var(--ac)">+'+fmt(tPeriodTop)+'</td></tr>';
+    h+='<tr><td style="font-weight:700">Total Available</td>'+rptCell(fmt(totalAvail),1)+'</tr>';
+    h+='<tr><td style="font-weight:600">Fuel Purchases this period</td><td class="cm" style="text-align:right;color:var(--dn)">-'+fmt(tPeriodExp)+'</td></tr>';
+    h+='<tr class="rpt-total"><td>Closing Balance (c/f)</td><td class="cm" style="text-align:right;text-decoration:double underline">'+fmt(closingBal)+'</td></tr>';
+    h+='</tbody></table>';
   }else if(type==='insurance'||type==='roadworthy'){
     var rd=data;if(!rd||!rd.records){el.innerHTML='<div class="empty-state"><p>No records</p></div>';return;}
     var isIns=type==='insurance';var sm=rd.summary||{};var recs=rd.records||[];
-    var title=isIns?'INSURANCE REPORT':'ROADWORTHY CERTIFICATE REPORT';
     var docCol=isIns?'Policy #':'Certificate #';var startCol=isIns?'Start Date':'Issue Date';
-    var todayStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
-    var h='<div style="padding:24px"><div style="text-align:center;margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid var(--tx)"><h3 style="font-size:1.4rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em">'+title+'</h3><p style="color:var(--tx3);font-size:.85rem">The Hunger Project \u2014 Ghana</p><p style="color:var(--tx2);font-size:.82rem;margin-top:4px">Generated: '+todayStr+'</p></div>';
-    // Summary cards
-    h+='<div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">';
-    h+='<div style="flex:1;min-width:120px;border:1px solid var(--bd);border-radius:8px;padding:12px 16px;text-align:center"><div style="font-size:.72rem;text-transform:uppercase;color:var(--tx3);letter-spacing:.05em">Total Records</div><div style="font-size:1.4rem;font-weight:700;margin-top:4px">'+(sm.total_records||0)+'</div></div>';
-    h+='<div style="flex:1;min-width:120px;border:1px solid var(--bd);border-radius:8px;padding:12px 16px;text-align:center"><div style="font-size:.72rem;text-transform:uppercase;color:var(--tx3);letter-spacing:.05em">Valid</div><div style="font-size:1.4rem;font-weight:700;margin-top:4px;color:var(--ac)">'+(sm.valid||0)+'</div></div>';
-    h+='<div style="flex:1;min-width:120px;border:1px solid var(--bd);border-radius:8px;padding:12px 16px;text-align:center"><div style="font-size:.72rem;text-transform:uppercase;color:var(--tx3);letter-spacing:.05em">Expiring \u226430d</div><div style="font-size:1.4rem;font-weight:700;margin-top:4px;color:var(--wn)">'+(sm.expiring||0)+'</div></div>';
-    h+='<div style="flex:1;min-width:120px;border:1px solid var(--bd);border-radius:8px;padding:12px 16px;text-align:center"><div style="font-size:.72rem;text-transform:uppercase;color:var(--tx3);letter-spacing:.05em">Expired</div><div style="font-size:1.4rem;font-weight:700;margin-top:4px;color:var(--dn)">'+(sm.expired||0)+'</div></div>';
-    h+='<div style="flex:1;min-width:120px;border:1px solid var(--bd);border-radius:8px;padding:12px 16px;text-align:center"><div style="font-size:.72rem;text-transform:uppercase;color:var(--tx3);letter-spacing:.05em">Total Cost</div><div style="font-size:1.4rem;font-weight:700;margin-top:4px">GH\u20B5'+fmt(sm.total_cost)+'</div></div>';
-    h+='</div>';
-    // Table
-    h+='<table style="width:100%;border:2px solid var(--tx);border-collapse:collapse"><thead><tr>';
-    ['Vehicle','Make/Model','Year',docCol,'Insurer/Center',startCol,'Expiry','Days Left','Cost (GH\u20B5)','Status'].forEach(function(c){h+='<th style="border:1px solid var(--bd);background:var(--sf3);color:var(--tx);text-transform:none;padding:9px 10px;font-size:.8rem;'+(c.indexOf('Cost')>=0||c==='Days Left'?'text-align:right':'')+'">'+c+'</th>';});
+    h+='<div class="rpt-sum"><div><span>Total records</span><b>'+(sm.total_records||0)+'</b></div><div><span>Valid</span><b class="accent">'+(sm.valid||0)+'</b></div><div><span>Expiring ≤30d</span><b style="color:var(--wn)">'+(sm.expiring||0)+'</b></div><div><span>Expired</span><b class="danger">'+(sm.expired||0)+'</b></div><div><span>Total cost</span><b>'+G+fmt(sm.total_cost)+'</b></div></div>';
+    h+='<table class="rpt-table"><thead><tr>';
+    ['Vehicle','Make/Model','Year',docCol,'Insurer/Center',startCol,'Expiry','Days Left','Cost ('+G+')','Status'].forEach(function(c){h+='<th style="'+(c.indexOf('Cost')>=0||c==='Days Left'?'text-align:right':'')+'">'+c+'</th>';});
     h+='</tr></thead><tbody>';
     if(recs.length){recs.forEach(function(r){
-      var veh=r.registration?esc(r.registration)+' / '+esc(r.unit_number||''):esc(r.unit_number||'\u2014');
+      var veh=r.registration?esc(r.registration)+' / '+esc(r.unit_number||''):esc(r.unit_number||'—');
       var st=r.expiry_status;
-      var stLabel=st==='expired'?'EXPIRED':st==='expiring'?'EXPIRING':st==='valid'?'Valid':'\u2014';
+      var stLabel=st==='expired'?'EXPIRED':st==='expiring'?'EXPIRING':st==='valid'?'Valid':'—';
       var stColor=st==='expired'?'var(--dn)':st==='expiring'?'var(--wn)':st==='valid'?'var(--ac)':'var(--tx3)';
-      var days=r.days_to_expiry;var daysDisp=days==null?'\u2014':days<0?Math.abs(days)+'d ago':days+'d';
+      var days=r.days_to_expiry;var daysDisp=days==null?'—':days<0?Math.abs(days)+'d ago':days+'d';
       var mm=[r.make,r.model].filter(function(x){return x;}).join(' ');
-      h+='<tr><td style="border:1px solid var(--bd);padding:7px 10px" class="cm">'+veh+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px">'+esc(mm||'\u2014')+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px">'+esc(r.year||'\u2014')+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px">'+esc((isIns?r.policy_number:r.certificate_number)||'\u2014')+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px">'+esc(r.vendor_name||'\u2014')+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px">'+fmtD(isIns?r.start_date:r.issue_date)+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px">'+fmtD(r.expiry_date)+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px;text-align:right;color:'+stColor+'">'+daysDisp+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px;text-align:right;font-family:var(--mono)">'+fmt(r.cost)+'</td>';
-      h+='<td style="border:1px solid var(--bd);padding:7px 10px;font-weight:600;color:'+stColor+'">'+stLabel+'</td></tr>';
+      h+='<tr><td class="cm">'+veh+'</td><td>'+esc(mm||'—')+'</td><td>'+esc(r.year||'—')+'</td><td>'+esc((isIns?r.policy_number:r.certificate_number)||'—')+'</td><td>'+esc(r.vendor_name||'—')+'</td><td>'+fmtD(isIns?r.start_date:r.issue_date)+'</td><td>'+fmtD(r.expiry_date)+'</td><td style="text-align:right;color:'+stColor+'">'+daysDisp+'</td>'+rptCell(fmt(r.cost))+'<td style="font-weight:600;color:'+stColor+'">'+stLabel+'</td></tr>';
     });
-    h+='<tr style="background:var(--sf2)"><td colspan="8" style="border:2px solid var(--tx);padding:9px 10px;text-align:right;font-weight:700">TOTAL COST</td><td style="border:2px solid var(--tx);padding:9px 10px;text-align:right;font-family:var(--mono);font-weight:700">'+fmt(sm.total_cost)+'</td><td style="border:2px solid var(--tx)"></td></tr>';
+    h+='<tr class="rpt-total"><td colspan="8" style="text-align:right">TOTAL COST</td>'+rptCell(fmt(sm.total_cost),1)+'<td></td></tr>';
     }else{h+='<tr><td colspan="10"><div class="empty-state" style="padding:24px"><p>No '+type+' records found</p></div></td></tr>';}
-    h+='</tbody></table></div>';el.innerHTML=h;
+    h+='</tbody></table>';
   }
+  h+=rptSign()+'</div>';
+  el.innerHTML=h;
 }
 
 // ======= AUDIT LOG =======
