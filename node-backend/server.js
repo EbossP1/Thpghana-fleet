@@ -97,6 +97,8 @@ async function transaction(fn) {
   }
 }
 
+let features = null; // set further down, once all routes exist
+
 function normDateTo(d) {
   if (!d) return d;
   const s = String(d).trim();
@@ -544,6 +546,9 @@ async function refreshVehicleReminders(vid) {
       await execute("INSERT INTO reminders (vehicle_id,reminder_type,title,due_date,priority) VALUES (%s,'roadworthy',%s,%s,%s)",
         [vid, `Roadworthy ${expiryText(days)} — ${label}`, exp, priorityFor(days)]);
     }
+  }
+  if (features) {
+    try { await features.refreshServiceKmReminder(v); } catch (e) { console.error(`[SERVICE KM REMINDER] ${e.message}`); }
   }
 }
 
@@ -1320,8 +1325,10 @@ async function checkCardBalance(card) {
 
 route('get', '/api/fuel-cards/:cid/statement', async ({ req }) => {
   const cid = pInt(req, 'cid');
-  const card = await queryOne(`SELECT fc.*, v.unit_number, v.registration
-                        FROM fuel_cards fc LEFT JOIN vehicles v ON v.id=fc.vehicle_id WHERE fc.id=%s`, [cid]);
+  const card = await queryOne(`SELECT fc.*, v.unit_number, v.registration, v.make, v.model,
+                        d.first_name||' '||d.last_name AS driver_name
+                        FROM fuel_cards fc LEFT JOIN vehicles v ON v.id=fc.vehicle_id
+                        LEFT JOIN drivers d ON d.id=fc.driver_id WHERE fc.id=%s`, [cid]);
   const txns = await query(`SELECT ft.*, v.unit_number, v.registration,
                     d.first_name||' '||d.last_name AS driver_name,
                     vn.name AS vendor_name, p.name AS project_name,
@@ -1377,6 +1384,12 @@ route('get', '/api/reports/fuel-cards', async ({ req }) => {
   const total_topups = cards.reduce((a, c) => a + num(c.total_topups), 0);
   const total_expenses = cards.reduce((a, c) => a + num(c.total_expenses), 0);
   return { cards, summary: { total_balance, total_topups, total_expenses } };
+});
+
+// ── Additions: backups, TripDesk sync, Fuel Watch, vehicle usage (see features.js) ──
+features = require('./features')({
+  app, route, query, queryOne, execute, HTTPError, qStr, qInt, pInt, num, round2, auditLog,
+  dialect: DIALECT, mysqlConfig: MYSQL_CFG, dbReady, env: process.env,
 });
 
 // ── Health check (new; handy for Hostinger) ──────────────────────────────────
