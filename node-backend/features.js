@@ -269,7 +269,6 @@ module.exports = function registerFeatures(ctx) {
   // ════════════════════════════════════════════════════════════════════════════
   const RULES = {
     over_tank: 'More litres than the tank holds',
-    no_odometer: 'No odometer reading',
     odometer_back: 'Odometer lower than the last fill',
     odometer_same: 'Odometer unchanged since the last fill',
     too_soon: 'Filled again very soon after the last fill',
@@ -348,8 +347,8 @@ module.exports = function registerFeatures(ctx) {
       };
       const tank = num(t.tank_capacity);
       if (tank > 0 && litres > tank * 1.05) add('over_tank', `${round2(litres)} L bought, tank holds ${round2(tank)} L`);
-      if (t.vehicle_id && i.reading == null) add('no_odometer', 'Odometer not recorded on this fill');
-      else if (i.prevReading != null && i.reading != null) {
+      // A missing odometer is counted per driver (below) instead of flagged on every fill
+      if (i.prevReading != null && i.reading != null) {
         if (i.reading < i.prevReading) add('odometer_back', `${i.reading.toLocaleString('en-US')} km, last fill was at ${i.prevReading.toLocaleString('en-US')} km`);
         else if (i.reading === i.prevReading) add('odometer_same', `Still ${i.reading.toLocaleString('en-US')} km`);
         else if (i.km != null && i.km < minKm) add('too_soon', `Only ${i.km} km since the last fill`);
@@ -367,9 +366,10 @@ module.exports = function registerFeatures(ctx) {
     const drv = new Map();
     for (const t of txs) {
       if (!inPeriod(t) || !t.driver_id) continue;
-      if (!drv.has(t.driver_id)) drv.set(t.driver_id, { driver_id: t.driver_id, driver_name: `${t.first_name} ${t.last_name}`, fills: 0, litres: 0, cost: 0, km: 0, km_litres: 0, ratio_sum: 0, ratio_n: 0, open_flags: 0, explained_flags: 0, vehicles: new Set() });
+      if (!drv.has(t.driver_id)) drv.set(t.driver_id, { driver_id: t.driver_id, driver_name: `${t.first_name} ${t.last_name}`, fills: 0, litres: 0, cost: 0, km: 0, km_litres: 0, ratio_sum: 0, ratio_n: 0, open_flags: 0, explained_flags: 0, no_odometer: 0, vehicles: new Set() });
       const s = drv.get(t.driver_id), i = info.get(t.id) || {};
       s.fills++; s.litres += num(t.litres); s.cost += num(t.total_cost);
+      if (t.vehicle_id && i.reading == null) s.no_odometer++;
       if (t.vehicle_id) s.vehicles.add(t.registration || t.unit_number);
       if (i.kpl != null && i.km != null) {
         s.km += i.km; s.km_litres += num(t.litres);
@@ -385,7 +385,7 @@ module.exports = function registerFeatures(ctx) {
         driver_id: s.driver_id, driver_name: s.driver_name, fills: s.fills, litres: round2(s.litres), cost: round2(s.cost),
         km: s.km, km_per_litre: s.km_litres > 0 ? round2(s.km / s.km_litres) : null,
         vs_vehicle_usual_pct: s.ratio_n ? Math.round(s.ratio_sum / s.ratio_n * 100) : null,
-        open_flags: s.open_flags, explained_flags: s.explained_flags, rating, vehicles: [...s.vehicles].filter(Boolean).join(', '),
+        open_flags: s.open_flags, explained_flags: s.explained_flags, no_odometer: s.no_odometer, rating, vehicles: [...s.vehicles].filter(Boolean).join(', '),
       };
     }).sort((a, b) => b.open_flags - a.open_flags || b.cost - a.cost);
 
