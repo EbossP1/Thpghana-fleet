@@ -517,5 +517,99 @@ module.exports = function registerFeatures(ctx) {
     else if (existing.status !== 'resolved' && (existing.title !== title || existing.priority !== pri)) await execute('UPDATE reminders SET title=%s, priority=%s WHERE id=%s', [title, pri, existing.id]);
   }
 
+  // ── Reports overview: totals, month by month, top vehicles and projects for a period (no staff details) ──
+  function checkDate(d) { if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new HTTPError(422, 'Dates must look like 2026-12-31'); return d; }
+  function shiftDays(ymd, n) { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  async function periodTotals(from, to) {
+    const f = await queryOne(`SELECT COUNT(*) AS fills, COALESCE(SUM(total_cost),0) AS cost, COALESCE(SUM(litres),0) AS litres
+        FROM fuel_transactions WHERE transaction_type='purchase' AND transaction_date>=%s AND transaction_date<=%s`, [from, to + ' 23:59:59']);
+    const m = await queryOne('SELECT COUNT(*) AS jobs, COALESCE(SUM(total_cost),0) AS cost FROM maintenance_records WHERE service_date>=%s AND service_date<=%s', [from, to]);
+    return { fuel_cost: round2(num(f.cost)), litres: round2(num(f.litres)), fills: num(f.fills), maint_cost: round2(num(m.cost)), maint_jobs: num(m.jobs) };
+  }
+  route('get', '/api/reports/overview', async ({ req }) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const to = checkDate(qStr(req, 'date_to')) || today;
+    const from = checkDate(qStr(req, 'date_from')) || (to.slice(0, 4) + '-01-01');
+    if (from > to) throw new HTTPError(422, 'The start date is after the end date');
+    const toEnd = to + ' 23:59:59';
+    const fuel = await query(`SELECT ft.transaction_date, ft.vehicle_id, ft.project_id, ft.litres, ft.total_cost
+        FROM fuel_transactions ft WHERE ft.transaction_type='purchase' AND ft.transaction_date>=%s AND ft.transaction_date<=%s`, [from, toEnd]);
+    const topups = await queryOne(`SELECT COUNT(*) AS n, COALESCE(SUM(total_cost),0) AS amount FROM fuel_transactions
+        WHERE transaction_type='topup' AND transaction_date>=%s AND transaction_date<=%s`, [from, toEnd]);
+    const maint = await query('SELECT service_date, vehicle_id, project_id, total_cost FROM maintenance_records WHERE service_date>=%s AND service_date<=%s', [from, to]);
+    const trips = await query('SELECT trip_date, vehicle_id, project_id, distance FROM trips WHERE trip_date>=%s AND trip_date<=%s', [from, to]);
+    const vehicles = await query('SELECT id, unit_number, registration, make, model, insurance_expiry, roadworthy_expiry FROM vehicles WHERE is_active=true');
+    const projects = await query('SELECT id, code, name FROM projects');
+    const vMap = new Map(vehicles.map(v => [v.id, v])), pMap = new Map(projects.map(p => [p.id, p]));
+
+    // Month by month, including months with nothing
+    const months = new Map();
+    for (let m = from.slice(0, 7); m <= to.slice(0, 7);) {
+      months.set(m, { month: m, fuel_cost: 0, litres: 0, fills: 0, maint_cost: 0, trips: 0, km: 0 });
+      const [y, mo] = m.split('-').map(Number); m = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`;
+      if (months.size > 120) break;
+    }
+    const mon = d => months.get(dayStr(d).slice(0, 7));
+    const perV = new Map(), perP = new Map();
+    const vRow = id => { if (!perV.has(id)) perV.set(id, { fuel_cost: 0, litres: 0, fills: 0, maint_cost: 0, km: 0, trips: 0 }); return perV.get(id); };
+    const pRow = id => { if (!perP.has(id)) perP.set(id, { fuel_cost: 0, maint_cost: 0, trips: 0, km: 0, vehicles: new Set() }); return perP.get(id); };
+    let fuelCost = 0, litres = 0, km = 0, maintCost = 0;
+    for (const f of fuel) {
+      const c = num(f.total_cost), l = num(f.litres); fuelCost += c; litres += l;
+      const m = mon(f.transaction_date); if (m) { m.fuel_cost += c; m.litres += l; m.fills++; }
+      if (f.vehicle_id) { const r = vRow(f.vehicle_id); r.fuel_cost += c; r.litres += l; r.fills++; }
+      if (f.project_id) { const r = pRow(f.project_id); r.fuel_cost += c; if (f.vehicle_id) r.vehicles.add(f.vehicle_id); }
+    }
+    for (const x of maint) {
+      const c = num(x.total_cost); maintCost += c;
+      const m = mon(x.service_date); if (m) m.maint_cost += c;
+      if (x.vehicle_id) vRow(x.vehicle_id).maint_cost += c;
+      if (x.project_id) pRow(x.project_id).maint_cost += c;
+    }
+    for (const t of trips) {
+      const d = num(t.distance) > 0 ? num(t.distance) : 0; km += d;
+      const m = mon(t.trip_date); if (m) { m.trips++; m.km += d; }
+      if (t.vehicle_id) { const r = vRow(t.vehicle_id); r.km += d; r.trips++; }
+      if (t.project_id) { const r = pRow(t.project_id); r.trips++; r.km += d; if (t.vehicle_id) r.vehicles.add(t.vehicle_id); }
+    }
+    const vehicleRows = [...perV.entries()].filter(([id]) => vMap.has(id)).map(([id, r]) => {
+      const v = vMap.get(id);
+      return { vehicle_id: id, unit_number: v.unit_number, registration: v.registration, make: v.make, model: v.model,
+        fuel_cost: round2(r.fuel_cost), litres: round2(r.litres), fills: r.fills, maint_cost: round2(r.maint_cost), total_cost: round2(r.fuel_cost + r.maint_cost),
+        trips: r.trips, km: r.km };
+    }).sort((a, b) => b.total_cost - a.total_cost);
+    const projectRows = [...perP.entries()].filter(([id]) => pMap.has(id)).map(([id, r]) => {
+      const p = pMap.get(id);
+      return { project_id: id, code: p.code, name: p.name, fuel_cost: round2(r.fuel_cost), maint_cost: round2(r.maint_cost),
+        total_cost: round2(r.fuel_cost + r.maint_cost), trips: r.trips, km: r.km, vehicles: r.vehicles.size };
+    }).sort((a, b) => b.total_cost - a.total_cost);
+
+    // Same length of time just before, to compare
+    const days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+    const prevTo = shiftDays(from, -1), prevFrom = shiftDays(from, -days);
+    const prev = await periodTotals(prevFrom, prevTo);
+
+    const in30 = shiftDays(today, 30);
+    const docs = { insurance_expired: 0, insurance_expiring: 0, roadworthy_expired: 0, roadworthy_expiring: 0 };
+    for (const v of vehicles) {
+      for (const k of ['insurance', 'roadworthy']) {
+        const e = v[k + '_expiry'] ? dayStr(v[k + '_expiry']) : null; if (!e) continue;
+        if (e < today) docs[k + '_expired']++; else if (e <= in30) docs[k + '_expiring']++;
+      }
+    }
+    return {
+      period: { date_from: from, date_to: to, days, previous: { date_from: prevFrom, date_to: prevTo } },
+      totals: {
+        fuel_cost: round2(fuelCost), litres: round2(litres), fills: fuel.length, avg_price: litres > 0 ? round2(fuelCost / litres) : null,
+        maint_cost: round2(maintCost), maint_jobs: maint.length, total_cost: round2(fuelCost + maintCost),
+        topups: round2(num(topups.amount)), topup_count: num(topups.n), trips: trips.length, km,
+        active_vehicles: vehicleRows.length, fleet_size: vehicles.length,
+      },
+      previous: prev, documents: docs,
+      monthly: [...months.values()].map(m => ({ ...m, fuel_cost: round2(m.fuel_cost), litres: round2(m.litres), maint_cost: round2(m.maint_cost) })),
+      vehicles: vehicleRows, projects: projectRows,
+    };
+  });
+
   return { refreshServiceKmReminder, ready, runTripdeskSync };
 };
