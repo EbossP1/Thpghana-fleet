@@ -58,12 +58,30 @@ pool.on('error', e => console.error('[PG POOL ERROR]', e.message));
 // Convert psycopg-style %s placeholders to $1, $2, ...
 function pg(sql) { let i = 0; return sql.replace(/%s/g, () => '$' + (++i)); }
 
-async function query(sql, params = []) { return (await pool.query(pg(sql), params)).rows; }
-async function queryOne(sql, params = []) { const r = await pool.query(pg(sql), params); return r.rows[0] || null; }
-async function execute(sql, params = []) { const r = await pool.query(pg(sql), params); return r.rows && r.rows[0] ? r.rows[0] : null; }
+// ── Optional MySQL (Hostinger) database ──────────────────────────────────────
+// If MYSQL_* / DB_* variables are set, the app uses MySQL; otherwise Postgres as before.
+const mysqlDb = require('./db-mysql');
+const MYSQL_CFG = mysqlDb.mysqlConfigFromEnv(process.env);
+const my = MYSQL_CFG ? mysqlDb.createMysqlDb(MYSQL_CFG) : null;
+const DIALECT = my ? 'mysql' : 'postgres';
+// On first start with MySQL: create the tables, and if MySQL is empty copy everything from Supabase.
+let migrationError = null;
+const dbReady = !my ? Promise.resolve() : (async () => {
+  if (/^postgres/i.test(DATABASE_URL) && process.env.MIGRATE_FROM_POSTGRES !== 'off') {
+    await mysqlDb.migrateFromPostgres(my, pool);
+  } else {
+    await mysqlDb.ensureSchema(my);
+  }
+})().catch(e => { migrationError = e.message; console.error('[MYSQL SETUP FAILED]', e.stack || e); throw e; });
+console.log(`[DB] using ${DIALECT}`);
+
+async function query(sql, params = []) { if (my) return my.query(sql, params); return (await pool.query(pg(sql), params)).rows; }
+async function queryOne(sql, params = []) { if (my) return my.queryOne(sql, params); const r = await pool.query(pg(sql), params); return r.rows[0] || null; }
+async function execute(sql, params = []) { if (my) return my.execute(sql, params); const r = await pool.query(pg(sql), params); return r.rows && r.rows[0] ? r.rows[0] : null; }
 
 // All-or-nothing multi-step writes
 async function transaction(fn) {
+  if (my) return my.transaction(fn);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -104,6 +122,7 @@ const RAW_TYPES = {
   },
 };
 async function auditRow(sql, params) {
+  if (my) return my.auditRow(sql, params);
   const r = await pool.query({ text: pg(sql), values: params, types: RAW_TYPES });
   return r.rows[0] || null;
 }
@@ -345,6 +364,9 @@ app.disable('x-powered-by');
 app.set('etag', false);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
+app.use('/api', (req, res, next) => {
+  dbReady.then(() => next(), () => res.status(503).json({ detail: 'Database is not ready: ' + migrationError }));
+});
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 
 // Route helper: wraps async handlers, auth and status codes
@@ -1020,7 +1042,13 @@ route('get', '/api/audit-log', { auth: 'admin' }, async ({ req }) => {
   if (date_from) { sql += ' AND a.created_at>=%s'; params.push(date_from); }
   if (date_to) { sql += ' AND a.created_at<=%s'; params.push(normDateTo(date_to)); }
   sql += ' ORDER BY a.created_at DESC LIMIT %s'; params.push(limit);
-  return query(sql, params);
+  const rows = await query(sql, params);
+  if (my) {
+    for (const r of rows) for (const k of ['old_values', 'new_values']) {
+      if (typeof r[k] === 'string') { try { r[k] = my.jsonbOrder(JSON.parse(r[k])); } catch (_) { /* leave as text */ } }
+    }
+  }
+  return rows;
 });
 
 route('post', '/api/users', { auth: 'admin', model: 'User', status: 201 }, async ({ body: d }) => {
@@ -1353,7 +1381,17 @@ route('get', '/api/reports/fuel-cards', async ({ req }) => {
 
 // ── Health check (new; handy for Hostinger) ──────────────────────────────────
 app.get('/healthz', async (req, res) => {
-  try { await pool.query('SELECT 1'); res.json({ ok: true }); } catch (e) { res.status(503).json({ ok: false }); }
+  try { await dbReady; if (my) await my.ping(); else await pool.query('SELECT 1'); res.json({ ok: true }); } catch (e) { res.status(503).json({ ok: false }); }
+});
+
+// Which database is in use, and (on MySQL) whether every table has the same row count as Supabase
+route('get', '/api/db-status', { auth: 'admin' }, async () => {
+  const out = { database: DIALECT };
+  if (my && /^postgres/i.test(DATABASE_URL)) {
+    try { out.compare_with_supabase = await mysqlDb.compareCounts(my, pool); } catch (e) { out.compare_error = e.message; }
+  }
+  if (migrationError) out.migration_error = migrationError;
+  return out;
 });
 
 // ── 404 / errors in FastAPI's shape ──────────────────────────────────────────
@@ -1373,6 +1411,7 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module || !process.env.FLEET_NO_LISTEN) {
+  dbReady.catch(() => {});
   app.listen(PORT, () => console.log(`THP Ghana Fleet API listening on port ${PORT}`));
 }
 
