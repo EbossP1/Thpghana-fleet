@@ -1,9 +1,12 @@
-# Nightly backup of the Supabase database (Supabase Free has no backups).
+# Nightly backup of the fleet MySQL database (Hostinger), kept off the server.
+# How it works: the app at fleet.thpghana.org writes a full SQL copy of the database when
+# asked with the secret backup token; this job encrypts it and keeps it here for 90 days.
 # Needs two repository secrets (Settings > Secrets and variables > Actions):
-#   SUPABASE_DB_URL    - the same connection string as DATABASE_URL on Render/Hostinger
-#   BACKUP_PASSPHRASE  - any long password; backups are encrypted with it
-# Each run saves an encrypted dump as a downloadable artifact, kept 30 days.
-# Restore: gpg -d fleet-YYYY-MM-DD.dump.gpg > fleet.dump && pg_restore --no-owner -d <db url> fleet.dump
+#   FLEET_BACKUP_TOKEN - the same long random value as BACKUP_TOKEN in Hostinger's app settings
+#   BACKUP_PASSPHRASE  - any long password; backups are encrypted with it. Keep a copy somewhere safe.
+# Restore: download the artifact, then
+#   gpg -d fleet-YYYY-MM-DD.sql.gz.gpg | gunzip > fleet.sql
+#   and import fleet.sql into an EMPTY database (Hostinger phpMyAdmin > Import).
 name: Nightly database backup
 on:
   schedule:
@@ -18,30 +21,39 @@ jobs:
     steps:
       - name: Check secrets are set
         env:
-          DB: ${{ secrets.SUPABASE_DB_URL }}
+          TOKEN: ${{ secrets.FLEET_BACKUP_TOKEN }}
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "$DB" ] || [ -z "$PASS" ]; then
-            echo "::error::Add the SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets first."; exit 1
+          if [ -z "$TOKEN" ] || [ -z "$PASS" ]; then
+            echo "::error::Add the FLEET_BACKUP_TOKEN and BACKUP_PASSPHRASE secrets first."; exit 1
           fi
-      - name: Dump database (PostgreSQL 17 client, public schema)
+      - name: Download a fresh copy of the database
         env:
-          DB: ${{ secrets.SUPABASE_DB_URL }}
+          TOKEN: ${{ secrets.FLEET_BACKUP_TOKEN }}
         run: |
           STAMP=$(date -u +%F)
-          docker run --rm -e DB -v "$PWD:/out" postgres:17 \
-            sh -c 'pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f /out/fleet.dump'
-          ls -l fleet.dump
+          for i in 1 2 3; do
+            if curl -fsS --max-time 600 -H "X-Backup-Token: $TOKEN" \
+                 https://fleet.thpghana.org/api/backup/export -o fleet.sql.gz; then break; fi
+            echo "Attempt $i failed, retrying in 60 s"; sleep 60
+          done
+          gzip -t fleet.sql.gz
+          # The file must end with the completion marker, or the backup is incomplete
+          if ! zcat fleet.sql.gz | tail -n 1 | grep -q 'END OF BACKUP'; then
+            echo "::error::Backup is incomplete"; zcat fleet.sql.gz | tail -n 3; exit 1
+          fi
+          zcat fleet.sql.gz | grep '^-- Row counts' || true
+          ls -l fleet.sql.gz
           echo "STAMP=$STAMP" >> "$GITHUB_ENV"
       - name: Encrypt
         env:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
-              --symmetric --cipher-algo AES256 -o "fleet-${STAMP}.dump.gpg" fleet.dump
-          rm -f fleet.dump
+              --symmetric --cipher-algo AES256 -o "fleet-${STAMP}.sql.gz.gpg" fleet.sql.gz
+          rm -f fleet.sql.gz
       - uses: actions/upload-artifact@v4
         with:
           name: fleet-db-${{ env.STAMP }}
-          path: fleet-${{ env.STAMP }}.dump.gpg
-          retention-days: 30
+          path: fleet-${{ env.STAMP }}.sql.gz.gpg
+          retention-days: 90
